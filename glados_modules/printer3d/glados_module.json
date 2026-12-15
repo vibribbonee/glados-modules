@@ -1,0 +1,6 @@
+{
+  "name": "3D printer",
+  "what": "Says when a print is done or fails, and answers \"how's the print?\".",
+  "version": "1.0.0",
+  "requirements": []
+}

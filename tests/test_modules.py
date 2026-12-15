@@ -1,0 +1,91 @@
+"""Every module in this repository, loaded by GLaDOS the way the marketplace installs it.
+
+Run from a ha-glados checkout next to this one:
+
+    ./test.sh            (with ha-glados checked out next to this folder)
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+import shutil
+
+from homeassistant.core import Context
+from homeassistant.helpers import llm
+
+from tests.sim import setup
+
+HERE = Path(__file__).resolve().parent.parent / "glados_modules"
+
+
+def _install(hass, tmp_path: Path) -> None:
+    hass.config.config_dir = str(tmp_path)
+    shutil.copytree(HERE, tmp_path / "glados_modules")
+
+
+CTX = llm.LLMContext(platform="t", context=Context(), language="en", assistant="c", device_id=None)
+
+
+async def _tools(hass) -> dict:
+    api = await llm.async_get_api(hass, "glados", CTX)
+    return {t.name: t for t in api.tools}
+
+
+async def _ask(hass, name: str) -> dict:
+    return (await (await _tools(hass))[name].async_call(hass, llm.ToolInput(name, {}), CTX)).data
+
+
+def _listen(monkeypatch, key: str) -> list[str]:
+    """What the module asks her to say."""
+    import sys
+    said: list[str] = []
+
+    async def announce(hass, request, context=None):
+        said.append(request.facts)
+        return {"spoken": True}
+
+    monkeypatch.setattr(sys.modules[f"glados_modules.{key}"], "async_announce", announce)
+    return said
+
+
+async def test_a_house_without_them(home, tmp_path: Path) -> None:
+    from custom_components.glados.modules.local import ERRORS
+    _install(home.hass, tmp_path)
+    await setup(home.hass, {})
+    tools = await _tools(home.hass)
+    assert "post" not in tools and "printer_status" not in tools
+    assert not home.hass.data.get(ERRORS)  # loaded fine, just not offered
+
+
+async def test_letterbox(home, tmp_path: Path, monkeypatch) -> None:
+    hass = home.hass
+    home.entity("binary_sensor.letterbox_flap", "off", friendly_name="Letterbox flap")
+    _install(hass, tmp_path)
+    await setup(hass, {})
+    said = _listen(monkeypatch, "letterbox")
+    hass.states.async_set("binary_sensor.letterbox_flap", "on")
+    await hass.async_block_till_done()
+    assert len((await _ask(hass, "post"))["post_today_at"]) == 1
+    hass.states.async_set("binary_sensor.letterbox_flap", "off")
+    hass.states.async_set("binary_sensor.letterbox_flap", "on")  # the flap again: one delivery
+    await hass.async_block_till_done()
+    assert len((await _ask(hass, "post"))["post_today_at"]) == 1
+    assert said in ([], ["The post has arrived."])  # spoken only when someone is home
+
+
+async def test_printer(home, tmp_path: Path, monkeypatch) -> None:
+    hass = home.hass
+    status = {"options": ["idle", "printing", "paused", "finished", "failed"], "friendly_name": "Prusa status",
+              "device_class": "enum"}
+    home.entity("sensor.prusa_status", "printing", **status)
+    _install(hass, tmp_path)
+    await setup(hass, {})
+    said = _listen(monkeypatch, "printer3d")
+    assert (await _ask(hass, "printer_status"))["printers"][0]["status"] == "printing"
+    hass.states.async_set("sensor.prusa_status", "failed", status)
+    await hass.async_block_till_done()
+    assert said and "failed" in said[0]
+    hass.states.async_set("sensor.prusa_status", "printing", status)
+    hass.states.async_set("sensor.prusa_status", "finished", status)
+    await hass.async_block_till_done()
+    assert "finished printing" in said[-1]

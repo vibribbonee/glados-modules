@@ -1,0 +1,6 @@
+{
+  "name": "Letterbox",
+  "what": "Says when post comes, and answers \"any post today?\".",
+  "version": "1.0.0",
+  "requirements": []
+}
