@@ -9,11 +9,15 @@ Timer lights (optional): colour lights picked in the settings work like a traffi
 timer. Green while there's time, a hard cut to amber for the last minutes, red when
 time is up. A glance is enough, without a sound. Only the picked lights in the room of
 the session change; afterwards each goes back to how it was.
+
+A restart keeps a running timer: the sessions and how the lights were are stored in
+her memory, and picked up again when she starts.
 """
 
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+import json
 from typing import Any
 
 import probatio as p
@@ -28,6 +32,8 @@ from custom_components.glados.addon import VOICE_ANNOUNCER, Addon, AnnounceReque
 DOMAIN = "focus"
 SESSIONS: dict[str, datetime] = {}  # area id ("*" when unknown) -> until
 PHASES: dict[str, str] = {}  # area -> the colour its timer lights show now
+BEFORE: dict[str, dict[str, dict]] = {}  # area -> light -> how it was, for after a restart
+STORE = "focus timers"
 REASON = "someone is focusing"
 COLOURS = {"green": [0, 200, 60], "amber": [255, 150, 0], "red": [255, 0, 0]}
 _COLOUR_MODES = {"hs", "rgb", "rgbw", "rgbww", "xy"}
@@ -60,11 +66,14 @@ async def _show(hass: HomeAssistant, area: str, phase: str) -> None:
     lights = timer_lights(hass, area)
     if not lights or PHASES.get(area) == phase:
         return
-    if area not in PHASES and hass.services.has_service("scene", "create"):
-        # How the lights were, to put them back afterwards.
-        await hass.services.async_call("scene", "create", {
-            "scene_id": _scene(area), "snapshot_entities": lights}, blocking=True)
+    if area not in PHASES:
+        BEFORE[area] = {e: _how(hass, e) for e in lights}
+        if hass.services.has_service("scene", "create"):
+            # How the lights were, to put them back afterwards.
+            await hass.services.async_call("scene", "create", {
+                "scene_id": _scene(area), "snapshot_entities": lights}, blocking=True)
     PHASES[area] = phase
+    _save(hass)
     for entity_id in lights:
         call = {"entity_id": entity_id, "rgb_color": COLOURS[phase], "brightness_pct": 80, "transition": 0}
         state = hass.states.get(entity_id)
@@ -73,14 +82,65 @@ async def _show(hass: HomeAssistant, area: str, phase: str) -> None:
         await hass.services.async_call("light", "turn_on", call, blocking=False)
 
 
+def _how(hass: HomeAssistant, entity_id: str) -> dict:
+    state = hass.states.get(entity_id)
+    if state is None or state.state != "on":
+        return {"on": False}
+    how: dict[str, Any] = {"on": True}
+    for key in ("brightness", "rgb_color", "color_temp_kelvin", "effect"):
+        if state.attributes.get(key) is not None:
+            how[key] = state.attributes[key]
+    return how
+
+
 async def _restore(hass: HomeAssistant, area: str) -> None:
     if PHASES.pop(area, None) is None:
         return
+    before = BEFORE.pop(area, {})
+    _save(hass)
     scene = f"scene.{_scene(area)}"
     if hass.states.get(scene) is not None:
         await hass.services.async_call("scene", "turn_on", {"entity_id": scene}, blocking=False)
-    elif lights := timer_lights(hass, area):
-        await hass.services.async_call("light", "turn_off", {"entity_id": lights}, blocking=False)
+        return
+    # The scene is gone (she restarted): put each light back from what she stored.
+    for entity_id in before or {e: {"on": False} for e in timer_lights(hass, area)}:
+        how = before.get(entity_id, {"on": False})
+        if not how.get("on"):
+            await hass.services.async_call("light", "turn_off", {"entity_id": entity_id}, blocking=False)
+            continue
+        call = {"entity_id": entity_id, **{k: v for k, v in how.items() if k != "on"}}
+        if "color_temp_kelvin" in call:
+            call.pop("rgb_color", None)
+        await hass.services.async_call("light", "turn_on", call, blocking=False)
+
+
+def _memory(hass: HomeAssistant):
+    from custom_components.glados.addon import glados_data
+    data = glados_data(hass)
+    return data.memory if data else None
+
+
+def _save(hass: HomeAssistant) -> None:
+    if (memory := _memory(hass)) is None:
+        return
+    memory.set(STORE, json.dumps({
+        "sessions": {a: t.isoformat() for a, t in SESSIONS.items()},
+        "ended": {a: t.isoformat() for a, t in ENDED.items()},
+        "phases": PHASES, "before": BEFORE}))
+
+
+def _load(hass: HomeAssistant) -> None:
+    """After a restart: the timers that were running, and how their lights were."""
+    if (memory := _memory(hass)) is None or not (raw := memory.get(STORE)):
+        return
+    try:
+        saved = json.loads(raw)
+        SESSIONS.update({a: dt_util.parse_datetime(t) for a, t in saved.get("sessions", {}).items()})
+        ENDED.update({a: dt_util.parse_datetime(t) for a, t in saved.get("ended", {}).items()})
+        PHASES.update(saved.get("phases", {}))
+        BEFORE.update(saved.get("before", {}))
+    except (ValueError, TypeError, AttributeError):
+        return
 
 
 def quiet(hass: HomeAssistant) -> dict[str, str]:
@@ -110,10 +170,12 @@ class Focus(GladosTool):
             SESSIONS.pop(area, None)
             ENDED.pop(area, None)
             await _restore(hass, area)
+            _save(hass)
             return llm.ToolResult(data={"stopped": True})
         until = now + timedelta(minutes=min(float(minutes), 600))
         SESSIONS[area] = until
         ENDED.pop(area, None)
+        _save(hass)
         await _show(hass, area, _phase(hass, until, now))
         return llm.ToolResult(data={"focus_until": until.strftime("%H:%M"), "room_quiet": area != "*"})
 
@@ -131,6 +193,7 @@ class Watch:
         self.hass = hass
 
     def start(self, hass: HomeAssistant, data: Any) -> CALLBACK_TYPE:
+        _load(hass)
         return async_track_time_interval(hass, self.tick, timedelta(seconds=10))
 
     async def tick(self, now: datetime | None = None) -> list[str]:
@@ -151,6 +214,7 @@ class Watch:
             if area in PHASES:
                 await _show(hass, area, "red")
                 ENDED[area] = now
+            _save(hass)
             if not say:
                 continue
             await async_announce(self.hass, AnnounceRequest(

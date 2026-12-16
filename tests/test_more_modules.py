@@ -376,3 +376,31 @@ async def test_focus_timer_lights(home, tmp_path: Path, freezer) -> None:
     await hass.async_block_till_done()
     assert back and back[-1].data["entity_id"] == "scene.glados_focus_everywhere"
     assert len(on) == 3  # no repeats in between
+
+
+async def test_focus_survives_a_restart(home, tmp_path: Path, freezer) -> None:
+    """A restart mid-session: the timer goes on, and the lights go back as they were."""
+    import sys
+    from custom_components.glados.addon import save_module_settings
+    hass = home.hass
+    home.entity("light.desk_strip", "on", friendly_name="Desk strip", supported_color_modes=["rgb"],
+                brightness=120, rgb_color=[10, 20, 30])
+    await _start(hass, tmp_path)
+    save_module_settings(hass, "focus", {"say_when_over": False, "lights": ["light.desk_strip"],
+                                         "red_minutes": 1})
+    on = async_mock_service(hass, "light", "turn_on")
+    focus = sys.modules["glados_modules.focus"]
+    start = dt_util.now()
+    await _call(hass, "focus", minutes=10)
+    for kept in (focus.SESSIONS, focus.PHASES, focus.BEFORE, focus.ENDED):
+        kept.clear()  # she restarted: the scene snapshot is gone too
+    watch = focus.Watch(hass)
+    watch.start(hass, None)()
+    assert "*" in focus.quiet(hass)
+    freezer.move_to(start + timedelta(minutes=10, seconds=5))
+    await watch.tick()  # time's up: red
+    freezer.move_to(start + timedelta(minutes=11, seconds=10))
+    await watch.tick()  # red over: back as it was
+    await hass.async_block_till_done()
+    assert on[-1].data == {"entity_id": "light.desk_strip", "brightness": 120, "rgb_color": [10, 20, 30]}
+    assert not focus.SESSIONS and not focus.PHASES
