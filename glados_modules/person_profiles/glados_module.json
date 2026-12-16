@@ -3,7 +3,7 @@
   "icon": "mdi:card-account-details-outline",
   "image": "icon.svg",
   "what": "Everything people put in Person Profiles, for her: bedtimes and wake-up times, and \"what can I cook for Alex?\".",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "glados": "0.42.0",
   "requirements": [],
   "needs": [

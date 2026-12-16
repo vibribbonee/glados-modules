@@ -463,3 +463,38 @@ async def test_plants_stay_when_sensors_have_not_reported(home, tmp_path: Path) 
     assert plants.available(hass) and not plants.thirsty(hass)
     hass.states.async_set("sensor.fern_moisture", "5", {"device_class": "moisture", "friendly_name": "Fern"})
     assert [dry for _, dry in plants.thirsty(hass)] == [True]
+
+
+async def test_person_profiles_follow_changes(home, tmp_path: Path, freezer) -> None:
+    """Started before Person Profiles is ready, she still reads it; a changed profile and
+    the quarter-hourly look bring the new values."""
+    from datetime import timedelta
+    from homeassistant.core import SupportsResponse
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+    from custom_components.glados.people import profile, real_people
+    hass = home.hass
+    MockConfigEntry(domain="person_profiles").add_to_hass(hass)
+    await _start(hass, tmp_path)
+    await hass.async_block_till_done()
+    morgan = next(p for p in real_people(hass) if p.entity_id == "person.morgan")
+    assert profile(hass, morgan, "bedtime") is None
+    bedtime = "23:15"
+
+    async def get(call):
+        return {"people": {"person.morgan": {"bedtime": bedtime}}}
+
+    async def later(**delta) -> None:
+        freezer.tick(timedelta(**delta))
+        async_fire_time_changed(hass, dt_util.utcnow())
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    hass.services.async_register("person_profiles", "get", get, supports_response=SupportsResponse.ONLY)
+    state = hass.states.get("person.morgan")
+    hass.states.async_set("person.morgan", state.state, {**state.attributes, "diet": "vegan"})
+    await hass.async_block_till_done()
+    await later(seconds=6)
+    assert profile(hass, morgan, "bedtime") == "23:15"
+    bedtime = "22:00"
+    await later(minutes=16)
+    assert profile(hass, morgan, "bedtime") == "22:00"

@@ -30,10 +30,13 @@ FOOD = ("diet", "allergies", "intolerances", "dislikes", "favourite_foods")
 
 
 def available(hass: HomeAssistant) -> bool:
-    return hass.services.has_service(DOMAIN, "get")
+    # Set up but not loaded yet counts: after a restart it may start later than she does.
+    return hass.services.has_service(DOMAIN, "get") or bool(hass.config_entries.async_entries(DOMAIN))
 
 
 async def refresh(hass: HomeAssistant) -> None:
+    if not hass.services.has_service(DOMAIN, "get"):
+        return  # still starting: its first profile on a person entity brings us back here
     reply = await hass.services.async_call(DOMAIN, "get", {}, blocking=True, return_response=True)
     people = (reply or {}).get("people") or {}
     PROFILES.clear()
@@ -71,16 +74,19 @@ class Profiles:
 
     def start(self, hass: HomeAssistant, data: Any) -> CALLBACK_TYPE:
         hass.async_create_task(refresh(hass))
-        stop_tick = async_track_time_interval(hass, lambda now: hass.async_create_task(refresh(hass)),
-                                              timedelta(minutes=15))
+
+        async def tick(_now: Any) -> None:  # async, so it runs in the event loop
+            await refresh(hass)
+
+        stop_tick = async_track_time_interval(hass, tick, timedelta(minutes=15))
 
         @callback
         def changed(event: Event) -> None:
             # A profile saved updates the person entity: read again, once, shortly after.
             if str(event.data.get("entity_id", "")).startswith("person.") and self._later is None:
-                def again(_now: Any) -> None:
+                async def again(_now: Any) -> None:
                     self._later = None
-                    hass.async_create_task(refresh(hass))
+                    await refresh(hass)
                 self._later = async_call_later(hass, 5, again)
 
         stop_events = hass.bus.async_listen("state_changed", changed)
