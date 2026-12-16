@@ -2,7 +2,7 @@
   "name": "Plants",
   "icon": "mdi:sprout-outline",
   "what": "Says when a plant is dry, in its room, twice at most; a push in the evening when nobody was there.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "glados": "0.51.0",
   "requirements": [],
   "needs": [

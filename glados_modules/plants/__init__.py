@@ -62,21 +62,30 @@ def _picked(hass: HomeAssistant, name: str) -> list[str]:
 
 def thirsty(hass: HomeAssistant) -> list[tuple[State, bool]]:
     """(the plant's state, is it dry) for every plant she can see."""
+    found = []
+    for state in _plants(hass):
+        if state.domain == "plant":
+            problem = str(state.attributes.get("problem") or "").lower()
+            found.append((state, "moisture low" in problem or "moisture_low" in problem))
+        elif (value := _number(state)) is not None:
+            found.append((state, value < float(_settings(hass).get("dry_below") or DRY)))
+    return found
+
+
+def _plants(hass: HomeAssistant) -> list[State]:
+    """Every plant and soil sensor, also one that has not reported (yet)."""
     ignored = label_entities(hass, LABEL_IGNORE)
     found = []
     for state in hass.states.async_all("plant"):
         if state.entity_id in ignored:
             continue
-        problem = str(state.attributes.get("problem") or "").lower()
-        found.append((state, "moisture low" in problem or "moisture_low" in problem))
+        found.append(state)
     picked = _picked(hass, "sensors")
     for state in [s for e in picked if (s := hass.states.get(e))] or hass.states.async_all("sensor"):
         if not picked and (state.attributes.get("device_class") != "moisture" or state.entity_id in ignored
                            or not _PLANT_NAME.search(f"{state.entity_id} {state.name}")):
             continue
-        if (value := _number(state)) is None:
-            continue
-        found.append((state, value < float(_settings(hass).get("dry_below") or DRY)))
+        found.append(state)
     return found
 
 
@@ -135,7 +144,8 @@ class Plants:
 
 
 def available(hass: HomeAssistant) -> bool:
-    return bool(thirsty(hass))
+    # Battery sensors have no value for hours after a restart: being there is enough.
+    return bool(_plants(hass))
 
 
 def addon(hass: HomeAssistant):

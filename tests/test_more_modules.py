@@ -451,3 +451,15 @@ async def test_thirsty_plant_skips_who_wants_no_notices(home, tmp_path: Path, fr
     memory.set(key, "2020-01-01 0")
     await watch.async_tick()
     assert len(sent) == 2 and sent[-1].data["entity_id"] == people["person.morgan"]
+
+
+async def test_plants_stay_when_sensors_have_not_reported(home, tmp_path: Path) -> None:
+    """After a restart a battery sensor has no value yet: the module is there, and quiet."""
+    import sys
+    hass = home.hass
+    hass.states.async_set("sensor.fern_moisture", "unknown", {"device_class": "moisture", "friendly_name": "Fern"})
+    await _start(hass, tmp_path)
+    plants = sys.modules["glados_modules.plants"]
+    assert plants.available(hass) and not plants.thirsty(hass)
+    hass.states.async_set("sensor.fern_moisture", "5", {"device_class": "moisture", "friendly_name": "Fern"})
+    assert [dry for _, dry in plants.thirsty(hass)] == [True]
