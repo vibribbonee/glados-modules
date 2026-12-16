@@ -2,8 +2,8 @@
   "name": "Vacuum",
   "icon": "mdi:robot-vacuum",
   "what": "\"Start the vacuum\", \"send it home\"; says when it's stuck; offers to clean when everyone's out.",
-  "version": "1.0.0",
-  "glados": "0.40.0",
+  "version": "1.0.1",
+  "glados": "0.51.0",
   "requirements": [],
   "needs": [
     "A robot vacuum in Home Assistant (Roborock, Ecovacs, Dreame, iRobot, …)"

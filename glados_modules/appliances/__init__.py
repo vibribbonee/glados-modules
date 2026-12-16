@@ -22,7 +22,7 @@ from homeassistant.util import dt as dt_util
 from custom_components.glados.announce import AnnounceRequest
 from custom_components.glados.addon import module_settings
 from custom_components.glados.const import LABEL_APPLIANCE, VOICE_ANNOUNCER
-from custom_components.glados.people import people_home, phones, real_people
+from custom_components.glados.people import household_people, phones
 from custom_components.glados.registry import label_entities
 from custom_components.glados.setpieces import appliance_lines
 
@@ -90,7 +90,8 @@ class Appliances:
         result = await self.data.announcer.async_announce(AnnounceRequest(
             facts=announcer, voice=VOICE_ANNOUNCER, glados_line=glados))
         if not result.get("spoken"):
-            people = people_home(self.hass) or real_people(self.hass)
+            people = household_people(self.hass)
+            people = [p for p in people if p.home] or people
             targets = sorted({x for p in people for x in phones(self.hass, p)})
             if targets:
                 await self.hass.services.async_call(

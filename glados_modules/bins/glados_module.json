@@ -2,8 +2,8 @@
   "name": "Bins",
   "icon": "mdi:delete-empty-outline",
   "what": "Which bin goes out tonight, said the evening before; \"when is the bin collected?\".",
-  "version": "1.0.0",
-  "glados": "0.40.0",
+  "version": "1.0.1",
+  "glados": "0.51.0",
   "requirements": [],
   "needs": [
     "A waste collection integration (Waste Collection Schedule, Afvalwijzer, HVC Groep, ROVA, …) or a bin calendar"

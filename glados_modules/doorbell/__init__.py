@@ -115,8 +115,8 @@ class Watch:
                                                                      ignore_schedule=True, important=True))
             if result.get("spoken"):
                 return line
-        from custom_components.glados.people import phones, real_people
-        targets = sorted({t for person in real_people(self.hass) for t in phones(self.hass, person)})
+        from custom_components.glados.people import phones, household_people
+        targets = sorted({t for person in household_people(self.hass) for t in phones(self.hass, person)})
         if targets:
             await self.hass.services.async_call("notify", "send_message",
                                                 {"entity_id": targets, "title": "Doorbell", "message": line})

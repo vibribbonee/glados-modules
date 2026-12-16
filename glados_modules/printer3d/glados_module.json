@@ -1,10 +1,10 @@
 {
   "name": "3D printer",
   "what": "\"How's the print?\"; a finished or failed print said where you are; the printer's plug off once it has cooled; \"dry the filament for six hours\".",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "requirements": [],
   "icon": "mdi:printer-3d",
-  "glados": "0.44.1",
+  "glados": "0.51.0",
   "needs": [
     "A 3D printer integration, a printer on a smart plug, or a filament dryer on a smart plug"
   ],

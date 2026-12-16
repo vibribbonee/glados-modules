@@ -3,8 +3,8 @@
   "icon": "mdi:washing-machine",
   "image": "icon.svg",
   "what": "\"The washing machine is done\", with how long it ran: from a smart plug's power.",
-  "version": "1.1.0",
-  "glados": "0.42.0",
+  "version": "1.1.1",
+  "glados": "0.51.0",
   "requirements": [],
   "needs": [
     "A smart plug that measures power (or a power sensor) on the appliance"

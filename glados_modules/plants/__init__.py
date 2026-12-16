@@ -20,7 +20,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.glados.announce import AnnounceRequest
 from custom_components.glados.const import LABEL_IGNORE, VOICE_GLADOS
-from custom_components.glados.people import people_home, phones, real_people
+from custom_components.glados.people import household_people, people_home, phones
 from custom_components.glados.registry import area_name, area_of, label_entities
 from custom_components.glados.rooms import describe
 from custom_components.glados.setpieces import plant_line
@@ -121,7 +121,7 @@ class Plants:
                     memory.set(f"plant said {state.entity_id}", now.isoformat())
                 return result
             if settings.get("push", True) and now.hour >= PUSH_AT and since < now.date().isoformat():
-                targets = sorted({p for person in real_people(self.hass) for p in phones(self.hass, person)})
+                targets = sorted({p for person in household_people(self.hass) for p in phones(self.hass, person)})
                 name = plant_name(self.hass, state)
                 room = f" in the {area_name(self.hass, area)}" if area and area_name(self.hass, area).lower() not in name.lower() else ""
                 message = f"The {name}{room} needs water."

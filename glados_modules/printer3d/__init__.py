@@ -38,7 +38,7 @@ from custom_components.glados.addon import (
     async_announce,
     module_settings,
     glados_data,
-    people_home,
+    household_people,
     phones,
 )
 
@@ -125,7 +125,7 @@ async def _tell(hass: HomeAssistant, line: str, remark: str = "") -> None:
     result = await async_announce(hass, AnnounceRequest(facts=line, voice=VOICE_ANNOUNCER, glados_line=remark))
     if result.get("spoken") or not module_settings(hass, DOMAIN).get("push", True):
         return
-    home = people_home(hass)
+    home = [p for p in household_people(hass) if p.home]
     targets = sorted({t for person in home for t in phones(hass, person)})
     if targets:
         await hass.services.async_call("notify", "send_message",
@@ -272,7 +272,7 @@ class Plugs:
                              ACTION_OFF.format(dry), "Switch off")
 
     async def _push(self, message: str, action: str, title: str) -> None:
-        targets = sorted({x for person in people_home(self.hass) for x in phones(self.hass, person)})
+        targets = sorted({x for person in household_people(self.hass) if person.home for x in phones(self.hass, person)})
         for target in targets:
             service = target.split(".", 1)[1]
             if self.hass.services.has_service("notify", service):

@@ -33,7 +33,6 @@ from custom_components.glados.addon import (
     async_announce,
     glados_data,
     module_settings,
-    people_home,
     phones,
 )
 
@@ -187,8 +186,9 @@ class Watch:
         line = _line(tomorrow, "tonight")
         result = await async_announce(self.hass, AnnounceRequest(facts=line, voice=VOICE_ANNOUNCER))
         if not result.get("spoken"):
-            from custom_components.glados.people import real_people
-            people = people_home(self.hass) or real_people(self.hass)
+            from custom_components.glados.people import household_people
+            people = household_people(self.hass)
+            people = [p for p in people if p.home] or people
             targets = sorted({t for person in people for t in phones(self.hass, person)})
             if targets:
                 await self.hass.services.async_call("notify", "send_message",

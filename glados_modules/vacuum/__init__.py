@@ -114,8 +114,8 @@ class Watch:
     async def _tell(self, line: str) -> None:
         result = await async_announce(self.hass, AnnounceRequest(facts=line, voice=VOICE_ANNOUNCER))
         if not result.get("spoken"):
-            from custom_components.glados.people import phones, real_people
-            targets = sorted({t for p_ in real_people(self.hass) for t in phones(self.hass, p_)})
+            from custom_components.glados.people import phones, household_people
+            targets = sorted({t for p_ in household_people(self.hass) for t in phones(self.hass, p_)})
             if targets:
                 await self.hass.services.async_call("notify", "send_message",
                                                     {"entity_id": targets, "title": "Vacuum", "message": line})
@@ -137,9 +137,9 @@ class Watch:
         if not docked:
             return False
         data.memory.set(OFFERED.format(today), "yes")
-        from custom_components.glados.people import app_phones, real_people
+        from custom_components.glados.people import app_phones, household_people
         tag = ACTION.format(today)
-        for person in real_people(self.hass):
+        for person in household_people(self.hass):
             for service in app_phones(self.hass, person):
                 await self.hass.services.async_call("notify", service, {
                     "title": "Vacuum", "message": "Everyone's out. Clean now?",

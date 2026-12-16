@@ -423,3 +423,31 @@ async def test_shopping_list_at_the_shop(home, tmp_path: Path) -> None:
     [push] = sent
     assert "milk, eggs" in push.data["message"] and "2 on the list" in push.data["title"]
     assert not await watch.arrived("person.morgan")  # not again within the hour
+
+
+async def test_thirsty_plant_skips_who_wants_no_notices(home, tmp_path: Path, freezer) -> None:
+    """The evening push goes to everyone, except who set Household notices to Never."""
+    import sys
+    from homeassistant.helpers import entity_registry as er
+    from custom_components.glados.people import all_people, phones
+    from .conftest import NOW
+    from .sim import add_person
+    hass = home.hass
+    kim = add_person(home, "kim", "Office")
+    freezer.move_to(NOW.replace(hour=20, minute=0))
+    hass.states.async_set("sensor.fern_moisture", "5", {"device_class": "moisture", "friendly_name": "Fern"})
+    await _start(hass, tmp_path)
+    people = {p.entity_id: phones(hass, p) for p in all_people(hass)}
+    plants = sys.modules["glados_modules.plants"]
+    memory = hass.config_entries.async_entries("glados")[0].runtime_data.memory
+    watch = plants.Plants(hass, hass.config_entries.async_entries("glados")[0].runtime_data)
+    sent = async_mock_service(hass, "notify", "send_message")
+    key = plants.TOLD.format("sensor.fern_moisture")
+    memory.set(key, "2020-01-01 0")
+    await watch.async_tick()
+    assert set(sent[-1].data["entity_id"]) == {*people[kim], *people["person.morgan"]}
+    select = er.async_get(hass).async_get_entity_id("select", "glados", f"household_notices_{kim}")
+    await hass.services.async_call("select", "select_option", {"entity_id": select, "option": "Never"}, blocking=True)
+    memory.set(key, "2020-01-01 0")
+    await watch.async_tick()
+    assert len(sent) == 2 and sent[-1].data["entity_id"] == people["person.morgan"]
