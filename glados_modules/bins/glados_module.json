@@ -1,0 +1,64 @@
+{
+  "name": "Bins",
+  "icon": "mdi:delete-empty-outline",
+  "what": "Which bin goes out tonight, said the evening before; \"when is the bin collected?\".",
+  "version": "1.0.0",
+  "glados": "0.40.0",
+  "requirements": [],
+  "needs": [
+    {
+      "name": "Waste Collection Schedule (or another waste integration)",
+      "url": "https://github.com/mampfes/hacs_waste_collection_schedule",
+      "repository": "mampfes/hacs_waste_collection_schedule"
+    },
+    "Or a calendar or date sensor named after bins or waste"
+  ],
+  "setup": "1. Add a waste collection integration for your address (Waste Collection Schedule covers most places), or a calendar with the collection days.\n2. Install this module and let GLaDOS restart.\n\nThe evening before a collection she says which bin goes out, once. Ask: \"when is the paper collected?\".",
+  "settings": [
+    {
+      "name": "sensors",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "sensor",
+          "multiple": true
+        }
+      },
+      "label": "Collection sensors",
+      "help": "Empty: found by themselves (waste collection integrations, sensors named bin, waste, recycling, …)."
+    },
+    {
+      "name": "calendars",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "calendar",
+          "multiple": true
+        }
+      },
+      "label": "Collection calendars",
+      "help": "Empty: calendars named after bins or waste."
+    },
+    {
+      "name": "evening_reminder",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Say it the evening before",
+      "help": "In the rooms where people are; to phones when nobody hears it."
+    },
+    {
+      "name": "remind_at",
+      "required": true,
+      "default": "19:00:00",
+      "selector": {
+        "time": {}
+      },
+      "label": "At",
+      "help": "The time in the evening she mentions it."
+    }
+  ],
+  "image": "icon.svg"
+}

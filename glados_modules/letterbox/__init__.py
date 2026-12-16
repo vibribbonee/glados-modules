@@ -25,15 +25,18 @@ from custom_components.glados.addon import (
     AnnounceRequest,
     GladosTool,
     async_announce,
+    module_settings,
     people_home,
 )
 
 DOMAIN = "letterbox"
 NAMES = re.compile(r"letter ?box|mail ?box|\bmail\b|\bpost\b|brievenbus|briefkasten", re.I)
-QUIET_FOR = timedelta(hours=1)  # a flap that bangs twice is one delivery
 
 
 def letterboxes(hass: HomeAssistant) -> list[str]:
+    picked = [e for e in module_settings(hass, DOMAIN).get("sensors") or [] if isinstance(e, str)]
+    if picked:
+        return picked
     labelled = {l.label_id for l in lr.async_get(hass).async_list_labels() if l.name.lower() == "letterbox"}
     registry = er.async_get(hass)
     found = []
@@ -60,10 +63,11 @@ class _Post:
             if not new or new.state != "on" or not old or old.state != "off":
                 return
             now = dt_util.now()
-            if self.times and now - self.times[-1] < QUIET_FOR:
+            settings = module_settings(hass, DOMAIN)
+            if self.times and now - self.times[-1] < timedelta(minutes=float(settings.get("quiet_minutes") or 60)):
                 return
             self.times = [t for t in self.times if t >= now - timedelta(days=2)] + [now]
-            if people_home(hass):
+            if people_home(hass) and settings.get("say_it", True):
                 hass.async_create_task(async_announce(hass, AnnounceRequest(
                     facts="The post has arrived.", voice=VOICE_ANNOUNCER, chatter=True)))
 
@@ -87,7 +91,7 @@ def available(hass: HomeAssistant) -> bool:
 
 
 def briefing(hass: HomeAssistant, morning: bool) -> list[str]:
-    if morning or not (times := POST.today()):
+    if morning or not module_settings(hass, DOMAIN).get("in_briefing", True) or not (times := POST.today()):
         return []
     return [f"Post came today at {times[0]}."]
 

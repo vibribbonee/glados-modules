@@ -1,0 +1,41 @@
+{
+  "name": "Focus",
+  "icon": "mdi:timer-sand",
+  "what": "\"Focus for 25 minutes\": the room stays quiet, then she says time's up.",
+  "version": "1.0.0",
+  "glados": "0.40.0",
+  "requirements": [],
+  "needs": [
+    "Nothing: a voice satellite in the room makes it room by room"
+  ],
+  "setup": "1. Install this module and let GLaDOS restart.\n\nSay \"focus for 25 minutes\" to a satellite: that room stays quiet until then (alarms and safety still get through), then she says time's up there. \"Stop focus\" ends it.",
+  "image": "icon.svg",
+  "settings": [
+    {
+      "name": "default_minutes",
+      "required": true,
+      "default": 25,
+      "selector": {
+        "number": {
+          "min": 5,
+          "max": 240,
+          "step": 5,
+          "unit_of_measurement": "min",
+          "mode": "box"
+        }
+      },
+      "label": "Without a length",
+      "help": "\"Focus time\" with no length given lasts this long."
+    },
+    {
+      "name": "say_when_over",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Say when it's over",
+      "help": "\"Focus time is over.\" in that room."
+    }
+  ]
+}

@@ -7,12 +7,14 @@ Run from a ha-glados checkout next to this one:
 
 from __future__ import annotations
 
+from datetime import timedelta
 from pathlib import Path
 import shutil
 
 from homeassistant.core import Context
 from homeassistant.helpers import llm
 
+from tests.conftest import NOW
 from tests.sim import setup
 
 HERE = Path(__file__).resolve().parent.parent / "glados_modules"
@@ -108,3 +110,26 @@ async def test_parcels_module(home) -> None:
     assert isinstance(result, llm.ToolResult) and result.data["out_for_delivery_today"] == 2
     assert {"name": "postnl parcel shoes", "state": "In transit", "window": "14:00-16:00"} in [
         {**s, "name": s["name"].lower()} for s in result.data["sensors"]]
+
+
+async def test_a_thirsty_plant(home, freezer) -> None:
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from glados_modules.plants import Plants
+    hass = home.hass
+    freezer.move_to(NOW.replace(hour=11))
+    entry, run = await setup(hass, {})
+    home.entity("sensor.monstera_soil_moisture", "12", area=home.bedroom, device_class="moisture",
+                unit_of_measurement="%", friendly_name="Monstera soil moisture")
+    home.entity("sensor.bathroom_moisture", "80", area=home.office, device_class="moisture")  # a leak sensor
+    plants = Plants(hass, entry.runtime_data)
+    first = await plants.async_tick()
+    assert first["spoken"] and "Monstera" in first["speech"]
+    assert await plants.async_tick() is None  # once a day
+    freezer.tick(timedelta(days=1))
+    assert (await plants.async_tick())["spoken"]
+    freezer.tick(timedelta(days=1))
+    assert await plants.async_tick() is None  # twice at most
+    hass.states.async_set("sensor.monstera_soil_moisture", "60", {"device_class": "moisture"})
+    await plants.async_tick()
+    assert entry.runtime_data.memory.get("plant sensor.monstera_soil_moisture") is None  # watered

@@ -8,5 +8,60 @@
   "needs": [
     "A 3D printer integration with a status sensor (OctoPrint, Bambu Lab, PrusaLink, Moonraker, …)"
   ],
-  "setup": "1. Add your printer's integration in Home Assistant.\n2. Install this module and let GLaDOS restart.\n\nThe printer is found by its status sensor. Ask: \"how's the print?\". When a print finishes, fails or pauses, she says so, or sends it to your phone when nobody is home."
+  "setup": "1. Add your printer's integration in Home Assistant.\n2. Install this module and let GLaDOS restart.\n\nThe printer is found by its status sensor. Ask: \"how's the print?\". When a print finishes, fails or pauses, she says so, or sends it to your phone when nobody is home.",
+  "image": "icon.svg",
+  "settings": [
+    {
+      "name": "sensors",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "sensor",
+          "multiple": true
+        }
+      },
+      "label": "Printer status sensors",
+      "help": "Empty: found by themselves."
+    },
+    {
+      "name": "say_done",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Say when a print is done",
+      "help": ""
+    },
+    {
+      "name": "say_problems",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Say when a print fails or pauses",
+      "help": "Said plainly: someone may want to look at a hot printer."
+    },
+    {
+      "name": "push",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "To phones when nobody hears it",
+      "help": ""
+    },
+    {
+      "name": "in_briefing",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "At bedtime",
+      "help": "A print still running is mentioned."
+    }
+  ]
 }

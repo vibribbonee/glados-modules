@@ -1,0 +1,37 @@
+{
+  "name": "Vacuum",
+  "icon": "mdi:robot-vacuum",
+  "what": "\"Start the vacuum\", \"send it home\"; says when it's stuck; offers to clean when everyone's out.",
+  "version": "1.0.0",
+  "glados": "0.40.0",
+  "requirements": [],
+  "needs": [
+    "A robot vacuum in Home Assistant (Roborock, Ecovacs, Dreame, iRobot, …)"
+  ],
+  "setup": "1. Add your vacuum's integration under Settings → Devices & services, and put it in a room.\n2. Install this module and let GLaDOS restart.\n\nSay: \"start the vacuum\". To get a \"Start cleaning\" button on your phone when everyone has left, turn on the setting below; it needs the Home Assistant app on the phones.",
+  "settings": [
+    {
+      "name": "vacuums",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "vacuum",
+          "multiple": true
+        }
+      },
+      "label": "Vacuums",
+      "help": "Empty: every robot vacuum."
+    },
+    {
+      "name": "offer_when_out",
+      "required": true,
+      "default": false,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Offer to clean when everyone's out",
+      "help": "Once a day, 10 minutes after the last person leaves, if it hasn't cleaned yet: a button on the phones. It only starts when someone presses it."
+    }
+  ],
+  "image": "icon.svg"
+}

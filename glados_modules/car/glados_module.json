@@ -1,0 +1,42 @@
+{
+  "name": "Car",
+  "icon": "mdi:car-electric-outline",
+  "what": "Is the car charged, locked, where is it; a low battery mentioned at bedtime.",
+  "version": "1.0.0",
+  "glados": "0.40.0",
+  "requirements": [],
+  "needs": [
+    "Your car's integration (Tesla, Volvo, BMW, Renault, Kia, Hyundai, Škoda, Volkswagen, Polestar, …)"
+  ],
+  "setup": "1. Add your car's integration under Settings → Devices & services.\n2. Install this module and let GLaDOS restart.\n\nAsk: \"is the car charged?\" or \"did I lock the car?\". She never locks or unlocks it.",
+  "settings": [
+    {
+      "name": "cars",
+      "default": [],
+      "selector": {
+        "device": {
+          "multiple": true
+        }
+      },
+      "label": "Cars",
+      "help": "Empty: cars of car integrations (Tesla, Kia/Hyundai, BMW, Volkswagen, Renault, …). Pick a device to use any other."
+    },
+    {
+      "name": "charge_below",
+      "required": true,
+      "default": 40,
+      "selector": {
+        "number": {
+          "min": 5,
+          "max": 95,
+          "step": 5,
+          "unit_of_measurement": "%",
+          "mode": "box"
+        }
+      },
+      "label": "Mention at bedtime below",
+      "help": "A car below this and not charging is mentioned in the bedtime briefing."
+    }
+  ],
+  "image": "icon.svg"
+}

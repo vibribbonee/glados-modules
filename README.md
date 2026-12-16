@@ -6,11 +6,24 @@ repository is in her default list.
 
 | Module | What it does | Needs |
 |---|---|---|
-| **Trains** | Which train to catch, a heads-up and "leave now" with live delays; replacement buses in the briefing. | A railway integration with departure sensors (Nederlandse Spoorwegen, NMBS, Deutsche Bahn, …). |
+| **Trains** | Which train to catch, a heads-up and when to leave, with live delays; replacement buses in the briefing. | A railway integration with departure sensors (NS, NMBS, Deutsche Bahn, …). |
+| **Buses** | "When's the next bus?", and when to leave for it. | Public transport departure sensors. |
 | **Parcels** | "Any parcels?", and how many come today in the morning briefing. | A parcel tracking integration (17TRACK, Parcel App, PostNL, …). |
-| **Label printer** | "Print a label that says Spices", "print today's date and Soup". | [Brother Network Label Printer](https://github.com/vibribbonee/ha-brother-label-printer) and a PT-E550W or QL-710W. |
-| **Letterbox** | Says when post comes; answers "any post today?"; mentions it at bedtime. | A sensor on the letterbox: a binary sensor named letterbox, mailbox, mail, post, brievenbus or Briefkasten, or labelled `letterbox`. |
-| **3D printer** | Says when a print finishes, fails or pauses (to your phone when nobody hears it); answers "how's the print?"; mentions a print still running at bedtime. | A printer integration with a status sensor: OctoPrint, Bambu Lab, PrusaLink, Moonraker, and others. |
+| **Letterbox** | Says when post comes; "any post today?". | A sensor on the letterbox. |
+| **Bins** | Which bin goes out tomorrow, the evening before; "which bin is it this week?". | A waste collection integration, or a bin calendar. |
+| **Weather warnings** | Orange and red warnings said once, with when; in the briefing. | Meteoalarm, DWD, NWS or a similar integration. |
+| **Energy** | The cheapest hours for the washing machine; a good moment when the sun is strong. | Hourly energy prices (Nord Pool, Tibber, ENTSO-e, …) or solar power. |
+| **Car** | Battery, range, charging, locked or not; a low battery at bedtime. | A car integration (Tesla, Kia/Hyundai, BMW, …). |
+| **Vacuum** | "Start the vacuum", "where is it?"; an error said; an offer to clean when everyone is out. | A robot vacuum. |
+| **Doorbell** | "Someone is at the front door" in the rooms where people are; who it is, with a camera and an AI task. | A doorbell event or sensor. |
+| **Pets** | "I fed the cat", "has the cat been fed?"; a reminder when a feeding is missed. | Pet names in its settings, or a feeder. |
+| **Routines** | "Movie night", "start dinner": your scripts, scenes and automations by name. | Scripts, scenes or automations labelled routine (or picked). |
+| **Focus** | "Focus for 25 minutes": that room stays quiet, then "Focus time is over". | Nothing. |
+| **Music** | "Play some jazz", "play my favourites", on the speaker in your room. | Music Assistant. |
+| **Plants** | A thirsty plant, said in its room; a push in the evening. | Soil moisture sensors or the Plant integration. |
+| **Label printer** | "Print a label that says Spices". | [Brother Network Label Printer](https://github.com/vibribbonee/ha-brother-label-printer). |
+| **Receipt printer** | "Print my day", "print the shopping list". | [Epson Receipt Printer](https://github.com/vibribbonee/ha-epson-receipt-printer). |
+| **3D printer** | Says when a print finishes, fails or pauses; "how's the print?". | A printer integration (OctoPrint, Bambu Lab, PrusaLink, …). |
 
 Each one is offered only when what it needs is in the house, has its own switch, and
 its own settings on her page when it has any. Needs GLaDOS 0.39.0 or newer.

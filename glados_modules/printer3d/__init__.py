@@ -26,6 +26,7 @@ from custom_components.glados.addon import (
     AnnounceRequest,
     GladosTool,
     async_announce,
+    module_settings,
     people_home,
     phones,
 )
@@ -40,7 +41,11 @@ PLATFORMS = {"octoprint", "bambu_lab", "prusalink", "moonraker", "elegoo_printer
 
 
 def printers(hass: HomeAssistant) -> list[str]:
-    """Status sensors: on a printer integration, or with a state only a printer has."""
+    """Status sensors: picked in the settings, else on a printer integration, or with a
+    state only a printer has."""
+    picked = [e for e in module_settings(hass, DOMAIN).get("sensors") or [] if isinstance(e, str)]
+    if picked:
+        return picked
     registry = er.async_get(hass)
     found = []
     for state in hass.states.async_all("sensor"):
@@ -86,6 +91,9 @@ def _started(hass: HomeAssistant, data: Any) -> CALLBACK_TYPE:
             return
         state = new.state.lower()
         name = _siblings(hass, new.entity_id)["printer"]
+        settings = module_settings(hass, DOMAIN)
+        if state in DONE and not settings.get("say_done", True) or state in FAILED | PAUSED and not settings.get("say_problems", True):
+            return
         if state in DONE or (state in {"idle", "ready", "operational"} and old.state.lower() in PRINTING):
             line = f"{name} has finished printing."
         elif state in FAILED:
@@ -101,7 +109,7 @@ def _started(hass: HomeAssistant, data: Any) -> CALLBACK_TYPE:
 
 async def _tell(hass: HomeAssistant, line: str) -> None:
     result = await async_announce(hass, AnnounceRequest(facts=line, voice=VOICE_ANNOUNCER))
-    if result.get("spoken"):
+    if result.get("spoken") or not module_settings(hass, DOMAIN).get("push", True):
         return
     home = people_home(hass)
     targets = sorted({t for person in home for t in phones(hass, person)})
@@ -128,6 +136,8 @@ def available(hass: HomeAssistant) -> bool:
 
 
 def briefing(hass: HomeAssistant, morning: bool) -> list[str]:
+    if not module_settings(hass, DOMAIN).get("in_briefing", True):
+        return []
     said = []
     for entity_id in printers(hass):
         state = hass.states.get(entity_id)

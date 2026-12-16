@@ -1,0 +1,43 @@
+{
+  "name": "Buses and trams",
+  "icon": "mdi:bus-clock",
+  "what": "The next bus, tram, metro or ferry near home, and when to leave.",
+  "version": "1.0.0",
+  "glados": "0.40.0",
+  "requirements": [],
+  "needs": [
+    "A public transport integration with departure times (GTFS, Entur, HVV, RMV, Wiener Linien, 9292, …)"
+  ],
+  "setup": "1. Add your public transport integration with the stop near your home.\n2. Install this module and let GLaDOS restart.\n3. Under Settings, set how long you walk to the stop. If the departures aren't found by themselves, pick them there.\n\nAsk: \"when's the next bus?\" or \"when do I leave for the 4?\".",
+  "settings": [
+    {
+      "name": "sensors",
+      "selector": {
+        "entity": {
+          "domain": "sensor",
+          "multiple": true
+        }
+      },
+      "default": [],
+      "label": "Departure sensors",
+      "help": "Empty: found by themselves."
+    },
+    {
+      "name": "walk_minutes",
+      "required": true,
+      "default": 5,
+      "selector": {
+        "number": {
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "unit_of_measurement": "min",
+          "mode": "box"
+        }
+      },
+      "label": "Walk to the stop",
+      "help": "Subtracted to say when to leave."
+    }
+  ],
+  "image": "icon.svg"
+}

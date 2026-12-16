@@ -1,0 +1,66 @@
+{
+  "name": "Energy",
+  "icon": "mdi:lightning-bolt-outline",
+  "what": "The cheapest hours for power and what the solar panels give: \"is now a good time for the washer?\".",
+  "version": "1.0.0",
+  "glados": "0.40.0",
+  "requirements": [],
+  "needs": [
+    "Dynamic power prices (Nord Pool, ENTSO-e, Frank Energie, …) or solar panels in Home Assistant"
+  ],
+  "setup": "1. Add a price integration that lists the day's prices (Nord Pool or ENTSO-e for most of Europe), or your inverter's integration.\n2. Install this module and let GLaDOS restart.\n\nThe morning briefing says today's cheapest stretch. Ask: \"when is power cheapest?\". Turn on \"Say good moments\" under Settings to hear it when the cheap stretch starts or the sun is strong.",
+  "settings": [
+    {
+      "name": "price_sensor",
+      "default": "",
+      "selector": {
+        "entity": {
+          "domain": "sensor",
+          "multiple": false
+        }
+      },
+      "label": "Price sensor",
+      "help": "Empty: the first sensor with a list of hourly prices (Nord Pool, Tibber, ENTSO-e, …)."
+    },
+    {
+      "name": "solar_sensors",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "sensor",
+          "multiple": true,
+          "device_class": "power"
+        }
+      },
+      "label": "Solar power sensors",
+      "help": "Empty: power sensors of solar integrations or named solar/PV."
+    },
+    {
+      "name": "say_good_moments",
+      "required": true,
+      "default": false,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Say good moments",
+      "help": "Once a day, between 08:00 and 21:00: when the cheapest two hours start, or the panels give more than the amount below. Optional talk, never while someone sleeps."
+    },
+    {
+      "name": "solar_kw",
+      "required": true,
+      "default": 2.5,
+      "selector": {
+        "number": {
+          "min": 0.5,
+          "max": 30,
+          "step": 0.5,
+          "unit_of_measurement": "kW",
+          "mode": "box"
+        }
+      },
+      "label": "Plenty of sun from",
+      "help": "Solar production that counts as a good moment."
+    }
+  ],
+  "image": "icon.svg"
+}

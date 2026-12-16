@@ -33,11 +33,11 @@ def printers(hass: HomeAssistant) -> list[tuple[str, str, str | None]]:
     return found
 
 
-def label_text(text: str = "", date: bool = False, today=None) -> str:
+def label_text(text: str = "", date: bool = False, today=None, date_format: str = "") -> str:
     """The date on its own line first, then the text."""
     lines = []
     if date:
-        lines.append((today or dt_util.now().date()).strftime(DATE_FORMAT))
+        lines.append((today or dt_util.now().date()).strftime(date_format or DATE_FORMAT))
     if text.strip():
         lines.append(text.strip())
     return "\n".join(lines)
@@ -86,7 +86,9 @@ def _tool():
         })
 
         async def run(self, hass, args, llm_context):
-            text = label_text(str(args.get("text") or ""), args["date"])
+            from custom_components.glados.addon import module_settings
+            text = label_text(str(args.get("text") or ""), args["date"],
+                              date_format=str(module_settings(hass, "label_printer").get("date_format") or ""))
             if not text:
                 return _error("Nothing to print: say what the label should say.")
             person = _who(hass, llm_context, "")

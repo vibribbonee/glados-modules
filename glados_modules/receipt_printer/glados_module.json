@@ -1,0 +1,32 @@
+{
+  "name": "Receipt printer",
+  "icon": "mdi:receipt-text-outline",
+  "what": "\"Print my day\", \"print the shopping list\", \"print a note\" on a receipt printer.",
+  "version": "1.0.0",
+  "glados": "0.40.0",
+  "requirements": [],
+  "needs": [
+    {
+      "name": "The Epson receipt printer integration",
+      "url": "https://github.com/vibribbonee/ha-epson-receipt-printer",
+      "repository": "vibribbonee/ha-epson-receipt-printer"
+    },
+    "An Epson network receipt printer"
+  ],
+  "setup": "1. Add the Epson receipt printer integration from the Marketplace (the button above), restart Home Assistant, and add your printer.\n2. Install this module and let GLaDOS restart.\n\nSay: \"print my day\", \"print the shopping list\" or \"print a note: back at six\". With several printers, the one in your room prints.",
+  "image": "icon.svg",
+  "settings": [
+    {
+      "name": "list",
+      "default": "",
+      "selector": {
+        "entity": {
+          "domain": "todo",
+          "multiple": false
+        }
+      },
+      "label": "The usual list",
+      "help": "Printed for \"print the list\". Empty: your own list, else the shopping list."
+    }
+  ]
+}

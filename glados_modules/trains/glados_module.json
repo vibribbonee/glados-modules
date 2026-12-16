@@ -54,5 +54,6 @@
       "label": "Heads-up",
       "help": "How long before leaving home she checks the train and says if it changed. 0: only leave now."
     }
-  ]
+  ],
+  "image": "icon.svg"
 }

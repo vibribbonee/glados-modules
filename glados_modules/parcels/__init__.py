@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er, llm
 import probatio as p
 
-from custom_components.glados.addon import Addon, GladosTool
+from custom_components.glados.addon import Addon, GladosTool, module_settings
 
 DOMAIN = "parcels"
 PLATFORMS = ("seventeentrack", "postnl", "parcelapp", "aftership", "dhl", "ups", "fedex",
@@ -29,6 +29,9 @@ PROMPT = ("For parcels and deliveries, use the parcels tool and say what is on i
 
 
 def parcel_sensors(hass: HomeAssistant) -> list[State]:
+    picked = [e for e in module_settings(hass, DOMAIN).get("sensors") or [] if isinstance(e, str)]
+    if picked:
+        return [s for e in picked if (s := hass.states.get(e)) and s.state not in ("unavailable", "unknown")]
     reg = er.async_get(hass)
     found = []
     for state in hass.states.async_all("sensor"):
@@ -79,7 +82,7 @@ class Parcels(GladosTool):
 
 
 def briefing(hass: HomeAssistant, morning: bool) -> list[str]:
-    if not morning or not (count := out_today(hass)):
+    if not morning or not module_settings(hass, DOMAIN).get("in_briefing", True) or not (count := out_today(hass)):
         return []
     return ["One parcel is out for delivery today." if count == 1
             else f"{count} parcels are out for delivery today."]

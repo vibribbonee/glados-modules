@@ -1,0 +1,33 @@
+{
+  "name": "Pets",
+  "icon": "mdi:paw",
+  "what": "\"I fed Miso\", \"has the cat been fed?\"; a reminder when a meal is late; the litter box.",
+  "version": "1.0.0",
+  "glados": "0.40.0",
+  "requirements": [],
+  "needs": [
+    "Your pets' names (in the settings); a smart feeder or litter box is optional"
+  ],
+  "setup": "1. Install this module and let GLaDOS restart.\n2. Under Settings, add your pets' names and their feeding times.\n\nSay \"I fed Miso\" after feeding. If nobody did by half an hour after a feeding time, she says so. A smart feeder that dispenses counts as fed.",
+  "settings": [
+    {
+      "name": "names",
+      "selector": {
+        "text": {}
+      },
+      "default": "",
+      "label": "Pets' names",
+      "help": "Separated by commas: Miso, Pip."
+    },
+    {
+      "name": "feeding_times",
+      "selector": {
+        "text": {}
+      },
+      "default": "",
+      "label": "Feeding times",
+      "help": "Such as 08:00, 18:00. Empty: no reminders."
+    }
+  ],
+  "image": "icon.svg"
+}

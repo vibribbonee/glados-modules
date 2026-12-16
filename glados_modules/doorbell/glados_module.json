@@ -1,0 +1,64 @@
+{
+  "name": "Doorbell",
+  "icon": "mdi:doorbell-video",
+  "what": "Says who's at the door in the rooms where people are; can describe them from the camera.",
+  "version": "1.0.0",
+  "glados": "0.40.0",
+  "requirements": [],
+  "needs": [
+    "A doorbell in Home Assistant (Reolink, Ring, Nest, UniFi, a button or a sensor named doorbell)",
+    "To describe visitors: an AI task agent that can see images, and a camera at the door"
+  ],
+  "setup": "1. Add your doorbell's integration. Put the doorbell and its camera in the same room (or they share a device).\n2. Install this module and let GLaDOS restart.\n3. Optional: turn on \"Describe who is there\" under Settings. It sends a camera snapshot to your AI task agent, so pick one you trust (a local one keeps it at home).",
+  "settings": [
+    {
+      "name": "doorbells",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": [
+            "event",
+            "binary_sensor"
+          ],
+          "multiple": true
+        }
+      },
+      "label": "Doorbells",
+      "help": "Empty: doorbell events and sensors named doorbell or visitor."
+    },
+    {
+      "name": "camera",
+      "default": "",
+      "selector": {
+        "entity": {
+          "domain": "camera",
+          "multiple": false
+        }
+      },
+      "label": "Camera at the door",
+      "help": "For describing who is there. Empty: the doorbell's own camera, else one in the same room."
+    },
+    {
+      "name": "describe",
+      "required": true,
+      "default": false,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Describe who is there",
+      "help": "Sends a snapshot from the door camera to the AI task agent below for one sentence. Off: just \"someone is at the door\"."
+    },
+    {
+      "name": "ai_task",
+      "selector": {
+        "entity": {
+          "domain": "ai_task"
+        }
+      },
+      "default": "",
+      "label": "AI task agent",
+      "help": "Empty: Home Assistant's default AI task agent."
+    }
+  ],
+  "image": "icon.svg"
+}

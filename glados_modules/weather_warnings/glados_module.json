@@ -1,0 +1,56 @@
+{
+  "name": "Weather warnings",
+  "icon": "mdi:weather-lightning-rainy",
+  "what": "Official weather warnings said plainly, once, in the rooms where people are.",
+  "version": "1.0.0",
+  "glados": "0.40.0",
+  "requirements": [],
+  "needs": [
+    "A weather warning integration: Meteoalarm, DWD Weather Warnings, NWS Alerts, KNMI, …"
+  ],
+  "setup": "1. Add the warning integration for your country (Meteoalarm covers most of Europe) under Settings → Devices & services.\n2. Install this module and let GLaDOS restart.\n\nA new warning is said once by the Announcer; to everyone's phone when nobody hears it. Ask: \"any weather warnings?\".",
+  "settings": [
+    {
+      "name": "sources",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": [
+            "binary_sensor",
+            "sensor"
+          ],
+          "multiple": true
+        }
+      },
+      "label": "Warning sensors",
+      "help": "Empty: found by themselves (Meteoalarm, DWD, NWS, …)."
+    },
+    {
+      "name": "level",
+      "required": true,
+      "default": "orange",
+      "selector": {
+        "select": {
+          "options": [
+            {
+              "value": "yellow",
+              "label": "Yellow and up"
+            },
+            {
+              "value": "orange",
+              "label": "Orange and up"
+            },
+            {
+              "value": "red",
+              "label": "Only red"
+            }
+          ],
+          "mode": "dropdown"
+        }
+      },
+      "label": "Say warnings from",
+      "help": "Yellow is frequent in many countries; orange means take care."
+    }
+  ],
+  "image": "icon.svg"
+}

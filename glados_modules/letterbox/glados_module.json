@@ -8,5 +8,56 @@
   "needs": [
     "A sensor on the letterbox flap or door (a door, vibration or contact sensor)"
   ],
-  "setup": "1. Put a contact or vibration sensor on the letterbox and add it to Home Assistant.\n2. Name it with letterbox, mailbox, mail or post in the name, or give it the label \"letterbox\".\n3. Install this module and let GLaDOS restart.\n\nThen ask: \"any post today?\"."
+  "setup": "1. Put a contact or vibration sensor on the letterbox and add it to Home Assistant.\n2. Name it with letterbox, mailbox, mail or post in the name, or give it the label \"letterbox\".\n3. Install this module and let GLaDOS restart.\n\nThen ask: \"any post today?\".",
+  "image": "icon.svg",
+  "settings": [
+    {
+      "name": "sensors",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "binary_sensor",
+          "multiple": true
+        }
+      },
+      "label": "Letterbox sensors",
+      "help": "Empty: found by themselves (named letterbox, mailbox, post, … or labelled letterbox)."
+    },
+    {
+      "name": "say_it",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Say when post comes",
+      "help": "In the rooms where people are."
+    },
+    {
+      "name": "quiet_minutes",
+      "required": true,
+      "default": 60,
+      "selector": {
+        "number": {
+          "min": 5,
+          "max": 480,
+          "step": 5,
+          "unit_of_measurement": "min",
+          "mode": "box"
+        }
+      },
+      "label": "One delivery lasts",
+      "help": "A flap that bangs twice within this time is one delivery."
+    },
+    {
+      "name": "in_briefing",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "At bedtime",
+      "help": "\"Post came today at …\" in the bedtime briefing."
+    }
+  ]
 }

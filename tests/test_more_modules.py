@@ -1,0 +1,170 @@
+"""The household modules: each offered only when its house has the thing, each doing its job.
+
+Run with ./test.sh (ha-glados checked out next to this folder).
+"""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from pathlib import Path
+import shutil
+
+from homeassistant.core import Context
+from homeassistant.helpers import llm
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import async_mock_service
+
+from tests.sim import setup
+
+HERE = Path(__file__).resolve().parent.parent / "glados_modules"
+CTX = llm.LLMContext(platform="t", context=Context(), language="en", assistant="c", device_id=None)
+NEW = ("routines", "bins", "weather_warnings", "energy", "car", "vacuum", "doorbell", "pets",
+       "buses", "receipt_printer", "focus", "music", "plants")
+TOOLS = {"run_routine", "bins", "weather_warnings", "energy", "car", "vacuum", "doorbell", "pets",
+         "pet_fed", "next_bus", "print_receipt", "play_music"}
+
+
+async def _start(hass, tmp_path: Path) -> None:
+    hass.config.config_dir = str(tmp_path)
+    shutil.copytree(HERE, tmp_path / "glados_modules")
+    await setup(hass, {})
+
+
+async def _tools(hass) -> dict:
+    api = await llm.async_get_api(hass, "glados", CTX)
+    return {t.name: t for t in api.tools}
+
+
+async def _call(hass, tool: str, **args) -> dict:
+    return (await (await _tools(hass))[tool].async_call(hass, llm.ToolInput(tool, args), CTX)).data
+
+
+async def test_an_empty_house_offers_none_of_them(home, tmp_path: Path) -> None:
+    from custom_components.glados.modules.local import ERRORS, LOADED
+    await _start(home.hass, tmp_path)
+    assert not home.hass.data.get(ERRORS)
+    assert set(NEW) <= set(home.hass.data.get(LOADED) or {})
+    # focus works in any house; the rest need something to read
+    assert not (TOOLS & set(await _tools(home.hass)))
+
+
+async def test_every_manifest_is_complete() -> None:
+    import json
+    for folder in sorted(HERE.iterdir()):
+        if not (folder / "glados_module.json").exists():
+            continue
+        manifest = json.loads((folder / "glados_module.json").read_text())
+        assert manifest["name"] and manifest["what"] and manifest["icon"].startswith("mdi:"), folder.name
+        assert manifest.get("image") == "icon.svg" and (folder / "icon.svg").exists(), folder.name
+        assert manifest.get("settings"), f"{folder.name} has no settings"
+        for item in manifest["settings"]:
+            assert item["name"] and item.get("label") and "selector" in item, (folder.name, item)
+
+
+async def test_routines(home, tmp_path: Path) -> None:
+    hass = home.hass
+    home.entity("script.movie_night", "off", friendly_name="Movie night")
+    home.entity("scene.dinner", "scening", friendly_name="Dinner")
+    from homeassistant.helpers import label_registry as lr, entity_registry as er
+    label = lr.async_get(hass).async_create("routine")
+    for e in ("script.movie_night", "scene.dinner"):
+        er.async_get(hass).async_update_entity(e, labels={label.label_id})
+    started = async_mock_service(hass, "script", "turn_on")
+    await _start(hass, tmp_path)
+    found = await _call(hass, "run_routine", name="movie night")
+    assert found == {"ran": "Movie night"} and started[-1].data["entity_id"] == "script.movie_night"
+    assert (await _call(hass, "run_routine", name="launch the rockets"))["ran"] is None
+
+
+async def test_bins(home, tmp_path: Path) -> None:
+    hass = home.hass
+    tomorrow = (dt_util.now() + timedelta(days=1)).date().isoformat()
+    home.entity("sensor.waste_paper", tomorrow, friendly_name="Paper bin")
+    await _start(hass, tmp_path)
+    found = await _call(hass, "bins")
+    assert found["collections"][0]["what"] == "Paper bin" and found["collections"][0]["in_days"] == 1
+
+
+async def test_weather_warnings(home, tmp_path: Path) -> None:
+    hass = home.hass
+    from homeassistant.helpers import entity_registry as er
+    er.async_get(hass).async_get_or_create("binary_sensor", "meteoalarm", "nl", suggested_object_id="meteoalarm")
+    hass.states.async_set("binary_sensor.meteoalarm", "on", dict( friendly_name="Meteoalarm", awareness_level="3; orange; Severe",
+                awareness_type="1; Wind", event="Orange wind warning", headline="Strong wind gusts"))
+    await _start(hass, tmp_path)
+    found = await _call(hass, "weather_warnings")
+    assert "wind" in str(found).lower()
+
+
+async def test_energy_cheapest_hours(home, tmp_path: Path) -> None:
+    hass = home.hass
+    start = dt_util.now().replace(minute=0, second=0, microsecond=0)
+    today = [{"start": (start + timedelta(hours=h)).isoformat(), "value": 0.30 - (0.2 if h == 3 else 0)}
+             for h in range(12)]
+    home.entity("sensor.electricity_price", "0.30", friendly_name="Electricity price",
+                unit_of_measurement="EUR/kWh", raw_today=today)
+    await _start(hass, tmp_path)
+    found = await _call(hass, "energy", hours=1)
+    assert "cheapest" in str(found).lower() or "starts" in str(found)
+
+
+async def test_vacuum(home, tmp_path: Path) -> None:
+    hass = home.hass
+    home.entity("vacuum.robot", "docked", friendly_name="Robot")
+    started = async_mock_service(hass, "vacuum", "start")
+    await _start(hass, tmp_path)
+    await _call(hass, "vacuum", action="start")
+    assert started and started[-1].data["entity_id"] == "vacuum.robot"
+
+
+async def test_doorbell(home, tmp_path: Path, monkeypatch) -> None:
+    import sys
+    hass = home.hass
+    home.entity("binary_sensor.front_doorbell", "off", friendly_name="Front doorbell")
+    await _start(hass, tmp_path)
+    said: list[str] = []
+
+    async def announce(hass, request, context=None):
+        said.append(request.facts)
+        return {"spoken": True}
+
+    monkeypatch.setattr(sys.modules["glados_modules.doorbell"], "async_announce", announce)
+    hass.states.async_set("binary_sensor.front_doorbell", "on")
+    await hass.async_block_till_done()
+    assert said == ["Someone is at the front door."]
+
+
+async def test_pets(home, tmp_path: Path) -> None:
+    hass = home.hass
+    await _start(hass, tmp_path)
+    from custom_components.glados.addon import save_module_settings
+    save_module_settings(hass, "pets", {"names": "Pixel"})
+    entry = hass.config_entries.async_entries("glados")[0]
+    await hass.config_entries.async_reload(entry.entry_id)  # her page does this after a save
+    await hass.async_block_till_done()
+    await _call(hass, "pet_fed", pet="Pixel")
+    assert "pixel" in str(await _call(hass, "pets")).lower()
+
+
+async def test_focus_keeps_the_room_quiet(home, tmp_path: Path) -> None:
+    import sys
+    hass = home.hass
+    await _start(hass, tmp_path)
+    await _call(hass, "focus", minutes=25)
+    focus = sys.modules["glados_modules.focus"]
+    assert "*" in focus.quiet(hass)
+    assert (await _call(hass, "focus"))["minutes_left"] > 20
+    await _call(hass, "focus", minutes=0)
+    assert not focus.quiet(hass)
+
+
+async def test_picked_entities_win(home, tmp_path: Path) -> None:
+    """An entity picked in the settings is used even when its name says nothing."""
+    hass = home.hass
+    home.entity("vacuum.a", "docked", friendly_name="A")
+    home.entity("vacuum.b", "docked", friendly_name="B")
+    await _start(hass, tmp_path)
+    from custom_components.glados.addon import save_module_settings
+    save_module_settings(hass, "vacuum", {"vacuums": ["vacuum.b"]})
+    import sys
+    assert sys.modules["glados_modules.vacuum"].vacuums(hass) == ["vacuum.b"]

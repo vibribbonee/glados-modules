@@ -13,5 +13,42 @@
     },
     "A Brother PT-E550W or QL-710W on the network"
   ],
-  "setup": "1. Add the Brother Network Label Printer integration from the Marketplace (the button above), restart Home Assistant, and add your printer under Settings → Devices & services.\n2. Install this module and let GLaDOS restart.\n\nThen say: \"print a label that says Spices\" or \"print today's date and Soup\". With more than one printer she uses the one in your room, or asks which."
+  "setup": "1. Add the Brother Network Label Printer integration from the Marketplace (the button above), restart Home Assistant, and add your printer under Settings → Devices & services.\n2. Install this module and let GLaDOS restart.\n\nThen say: \"print a label that says Spices\" or \"print today's date and Soup\". With more than one printer she uses the one in your room, or asks which.",
+  "image": "icon.svg",
+  "settings": [
+    {
+      "name": "date_format",
+      "required": true,
+      "default": "%d-%m-%Y",
+      "selector": {
+        "select": {
+          "options": [
+            {
+              "value": "%d-%m-%Y",
+              "label": "31-12-2026"
+            },
+            {
+              "value": "%d/%m/%Y",
+              "label": "31/12/2026"
+            },
+            {
+              "value": "%Y-%m-%d",
+              "label": "2026-12-31"
+            },
+            {
+              "value": "%m/%d/%Y",
+              "label": "12/31/2026"
+            },
+            {
+              "value": "%d %b %Y",
+              "label": "31 Dec 2026"
+            }
+          ],
+          "mode": "dropdown"
+        }
+      },
+      "label": "Date on labels",
+      "help": "How \"today's date\" is printed."
+    }
+  ]
 }

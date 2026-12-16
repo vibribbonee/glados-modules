@@ -1,0 +1,41 @@
+{
+  "name": "Music",
+  "icon": "mdi:music-circle-outline",
+  "what": "\"Play some music\", \"something chill\", \"play my favourites\", a song or artist that keeps going, on the speaker in your room.",
+  "version": "1.0.0",
+  "glados": "0.40.0",
+  "requirements": [],
+  "needs": [
+    {
+      "name": "Music Assistant",
+      "url": "https://www.music-assistant.io/",
+      "repository": ""
+    }
+  ],
+  "setup": "1. Set up Music Assistant (its app and the Music Assistant integration) with your music services and speakers.\n2. Install this module and let GLaDOS restart.\n\nSay: \"play some jazz\", \"play my favourites\" or \"play Get Lucky by Daft Punk\". It plays in the room you're in, or the one you name. Pause, volume and a sleep timer work without this module.",
+  "image": "icon.svg",
+  "settings": [
+    {
+      "name": "players",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "media_player",
+          "multiple": true
+        }
+      },
+      "label": "Speakers",
+      "help": "Empty: every Music Assistant player. Pick some to keep music off the others."
+    },
+    {
+      "name": "keep_going",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Keep playing similar music",
+      "help": "After a song or artist, Music Assistant's radio mode continues with similar music."
+    }
+  ]
+}
