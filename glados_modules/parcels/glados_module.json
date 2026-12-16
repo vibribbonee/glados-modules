@@ -33,5 +33,39 @@
       "label": "In the morning briefing",
       "help": "How many parcels come today."
     }
+  ],
+  "uses": [
+    {
+      "domain": "postnl",
+      "name": "PostNL"
+    },
+    {
+      "domain": "dhl",
+      "name": "DHL"
+    },
+    {
+      "domain": "seventeentrack",
+      "name": "17TRACK"
+    },
+    {
+      "domain": "parcelapp",
+      "name": "Parcel"
+    },
+    {
+      "domain": "aftership",
+      "name": "AfterShip"
+    },
+    {
+      "domain": "vinted_go",
+      "name": "Vinted Go"
+    },
+    {
+      "domain": "bpost",
+      "name": "bpost"
+    },
+    {
+      "domain": "dpd",
+      "name": "DPD"
+    }
   ]
 }

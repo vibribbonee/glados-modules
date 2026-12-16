@@ -37,5 +37,6 @@
       "label": "Say when it's over",
       "help": "\"Focus time is over.\" in that room."
     }
-  ]
+  ],
+  "uses": []
 }

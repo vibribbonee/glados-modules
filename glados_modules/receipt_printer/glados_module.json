@@ -1,7 +1,7 @@
 {
   "name": "Receipt printer",
   "icon": "mdi:receipt-text-outline",
-  "what": "\"Print my day\", \"print the shopping list\", \"print a note\" on a receipt printer.",
+  "what": "\"Print my day\", \"print the shopping list\", \"print Byte's list\", \"print the list for Albert Heijn\", \"print a note: back at six\".",
   "version": "1.0.0",
   "glados": "0.40.0",
   "requirements": [],
@@ -13,9 +13,32 @@
     },
     "An Epson network receipt printer"
   ],
-  "setup": "1. Add the Epson receipt printer integration from the Marketplace (the button above), restart Home Assistant, and add your printer.\n2. Install this module and let GLaDOS restart.\n\nSay: \"print my day\", \"print the shopping list\" or \"print a note: back at six\". With several printers, the one in your room prints.",
+  "setup": "1. Install the Epson Receipt Printer integration and add your printer.\n2. Install this module.\n\nAny to-do list can be printed by its name, its aliases, or the other names in the settings. Lists print with the printer's own list layout. With Household Shopping, naming a store prints that store's trip receipt.",
   "image": "icon.svg",
   "settings": [
+    {
+      "name": "lists",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "todo",
+          "multiple": true
+        }
+      },
+      "label": "Lists she may print",
+      "help": "Empty: every to-do list."
+    },
+    {
+      "name": "other_names",
+      "default": "",
+      "selector": {
+        "text": {
+          "multiline": true
+        }
+      },
+      "label": "Other names",
+      "help": "One list per line: \"Shopping list: boodschappen, groceries\". A list's aliases in Home Assistant (entity settings → voice assistants) count too."
+    },
     {
       "name": "list",
       "default": "",
@@ -26,7 +49,17 @@
         }
       },
       "label": "The usual list",
-      "help": "Printed for \"print the list\". Empty: your own list, else the shopping list."
+      "help": "For \"print the list\" when it isn't yours. Empty: your own list, else the shopping list."
+    }
+  ],
+  "uses": [
+    {
+      "domain": "epson_receipt_printer",
+      "name": "Epson Receipt Printer"
+    },
+    {
+      "domain": "household_shopping",
+      "name": "Household Shopping"
     }
   ]
 }

@@ -38,5 +38,47 @@
       "help": "A car below this and not charging is mentioned in the bedtime briefing."
     }
   ],
-  "image": "icon.svg"
+  "image": "icon.svg",
+  "uses": [
+    {
+      "domain": "tesla_fleet",
+      "name": "Tesla"
+    },
+    {
+      "domain": "teslemetry",
+      "name": "Teslemetry"
+    },
+    {
+      "domain": "kia_uvo",
+      "name": "Kia / Hyundai"
+    },
+    {
+      "domain": "bmw_connected_drive",
+      "name": "BMW"
+    },
+    {
+      "domain": "volkswagen_we_connect_id",
+      "name": "Volkswagen ID"
+    },
+    {
+      "domain": "renault",
+      "name": "Renault"
+    },
+    {
+      "domain": "mercedes_me",
+      "name": "Mercedes"
+    },
+    {
+      "domain": "polestar",
+      "name": "Polestar"
+    },
+    {
+      "domain": "volvo",
+      "name": "Volvo"
+    },
+    {
+      "domain": "smartcar",
+      "name": "Smartcar"
+    }
+  ]
 }

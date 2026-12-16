@@ -29,5 +29,23 @@
       "help": "Such as 08:00, 18:00. Empty: no reminders."
     }
   ],
-  "image": "icon.svg"
+  "image": "icon.svg",
+  "uses": [
+    {
+      "domain": "petkit",
+      "name": "PetKit"
+    },
+    {
+      "domain": "litterrobot",
+      "name": "Litter-Robot"
+    },
+    {
+      "domain": "sureha",
+      "name": "Sure Petcare"
+    },
+    {
+      "domain": "xiaomi_miio",
+      "name": "Xiaomi feeders"
+    }
+  ]
 }

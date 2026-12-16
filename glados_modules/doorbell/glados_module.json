@@ -60,5 +60,39 @@
       "help": "Empty: Home Assistant's default AI task agent."
     }
   ],
-  "image": "icon.svg"
+  "image": "icon.svg",
+  "uses": [
+    {
+      "domain": "ring",
+      "name": "Ring"
+    },
+    {
+      "domain": "nest",
+      "name": "Google Nest"
+    },
+    {
+      "domain": "unifiprotect",
+      "name": "UniFi Protect"
+    },
+    {
+      "domain": "reolink",
+      "name": "Reolink"
+    },
+    {
+      "domain": "eufy_security",
+      "name": "eufy"
+    },
+    {
+      "domain": "doorbird",
+      "name": "DoorBird"
+    },
+    {
+      "domain": "tapo",
+      "name": "Tapo"
+    },
+    {
+      "domain": "onvif",
+      "name": "ONVIF"
+    }
+  ]
 }

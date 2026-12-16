@@ -33,5 +33,35 @@
       "help": "Once a day, 10 minutes after the last person leaves, if it hasn't cleaned yet: a button on the phones. It only starts when someone presses it."
     }
   ],
-  "image": "icon.svg"
+  "image": "icon.svg",
+  "uses": [
+    {
+      "domain": "roborock",
+      "name": "Roborock"
+    },
+    {
+      "domain": "xiaomi_miio",
+      "name": "Xiaomi"
+    },
+    {
+      "domain": "ecovacs",
+      "name": "Ecovacs"
+    },
+    {
+      "domain": "roomba",
+      "name": "iRobot"
+    },
+    {
+      "domain": "dreame_vacuum",
+      "name": "Dreame"
+    },
+    {
+      "domain": "tuya",
+      "name": "Tuya"
+    },
+    {
+      "domain": "matter",
+      "name": "Matter"
+    }
+  ]
 }

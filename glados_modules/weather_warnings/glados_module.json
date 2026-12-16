@@ -52,5 +52,39 @@
       "help": "Yellow is frequent in many countries; orange means take care."
     }
   ],
-  "image": "icon.svg"
+  "image": "icon.svg",
+  "uses": [
+    {
+      "domain": "meteoalarm",
+      "name": "Meteoalarm"
+    },
+    {
+      "domain": "dwd_weather_warnings",
+      "name": "DWD warnings"
+    },
+    {
+      "domain": "nws_alerts",
+      "name": "NWS alerts"
+    },
+    {
+      "domain": "knmi",
+      "name": "KNMI"
+    },
+    {
+      "domain": "met_alerts",
+      "name": "MET alerts"
+    },
+    {
+      "domain": "smhi_alerts",
+      "name": "SMHI alerts"
+    },
+    {
+      "domain": "environment_canada",
+      "name": "Environment Canada"
+    },
+    {
+      "domain": "bom",
+      "name": "BOM"
+    }
+  ]
 }

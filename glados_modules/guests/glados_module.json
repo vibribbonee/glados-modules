@@ -1,0 +1,106 @@
+{
+  "name": "Guests",
+  "icon": "mdi:account-group-outline",
+  "image": "icon.svg",
+  "what": "Guest mode: \"we have guests\" (or a guest coming home) switches the guest WiFi on, and she keeps the residents' private things to herself.",
+  "version": "1.0.0",
+  "glados": "0.41.0",
+  "requirements": [],
+  "needs": [
+    "Nothing. A guest WiFi switch (your router's integration) or a Guest person make it do more."
+  ],
+  "setup": "Say \"we have guests\" and \"the guests have left\". With a guest WiFi switch (TP-Link, FRITZ!Box, UniFi, …) she switches it on for them, and off again after. A person entity for guests (or the HA Guest integration) starts guest mode when it comes home.",
+  "settings": [
+    {
+      "name": "wifi",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "switch",
+          "multiple": true
+        }
+      },
+      "label": "Guest WiFi",
+      "help": "Empty: switches named guest WiFi."
+    },
+    {
+      "name": "wifi_on",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Switch the guest WiFi on",
+      "help": ""
+    },
+    {
+      "name": "wifi_off",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "And off again after",
+      "help": "Only when she switched it on."
+    },
+    {
+      "name": "people",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "person",
+          "multiple": true
+        }
+      },
+      "label": "Guest people",
+      "help": "Coming home starts guest mode. Empty: people named guest."
+    },
+    {
+      "name": "hours",
+      "required": true,
+      "default": 12,
+      "selector": {
+        "number": {
+          "min": 1,
+          "max": 72,
+          "mode": "box",
+          "unit_of_measurement": "h"
+        }
+      },
+      "label": "Ends by itself after",
+      "help": ""
+    },
+    {
+      "name": "quiet",
+      "required": true,
+      "default": false,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Quiet meanwhile",
+      "help": "None of her own remarks while guests are here; asked, she still answers."
+    }
+  ],
+  "uses": [
+    {
+      "domain": "tplink_router",
+      "name": "TP-Link Router"
+    },
+    {
+      "domain": "fritz",
+      "name": "FRITZ!Box"
+    },
+    {
+      "domain": "unifi",
+      "name": "UniFi"
+    },
+    {
+      "domain": "ha_guest",
+      "name": "HA Guest"
+    },
+    {
+      "domain": "local_qr",
+      "name": "Local QR"
+    }
+  ]
+}

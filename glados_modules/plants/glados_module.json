@@ -59,5 +59,27 @@
       "label": "To phones in the evening",
       "help": "When nobody was in the plant's room."
     }
+  ],
+  "uses": [
+    {
+      "domain": "plant",
+      "name": "Plant"
+    },
+    {
+      "domain": "xiaomi_ble",
+      "name": "Xiaomi BLE (Mi Flora)"
+    },
+    {
+      "domain": "miflora",
+      "name": "Mi Flora"
+    },
+    {
+      "domain": "fyta",
+      "name": "FYTA"
+    },
+    {
+      "domain": "tuya",
+      "name": "Tuya"
+    }
   ]
 }

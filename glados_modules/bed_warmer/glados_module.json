@@ -1,0 +1,149 @@
+{
+  "name": "Bed warmer",
+  "icon": "mdi:bed-clock",
+  "image": "icon.svg",
+  "what": "A warm bed at bedtime from her own bedtime per person; off on a timer; skipped on warm nights, with the air conditioning offered instead. \"Warm my bed\" any time.",
+  "version": "1.0.0",
+  "glados": "0.41.0",
+  "requirements": [],
+  "needs": [
+    "An electric blanket or heated mattress pad on a smart plug (or with its own integration)"
+  ],
+  "setup": "1. Put the blanket on a smart plug and the plug in the bedroom. Name it blanket, heated mattress or deken, or pick it in the settings.\n2. Install this module.\n\nShe warms the bed before the bedtime she knows for the people of that room, and switches it off after the run time. Your own blanket automations can go once this works.",
+  "settings": [
+    {
+      "name": "warmers",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": [
+            "switch",
+            "climate",
+            "input_boolean",
+            "light",
+            "fan"
+          ],
+          "multiple": true
+        }
+      },
+      "label": "Bed warmers",
+      "help": "Empty: anything named blanket, heated mattress, deken, Heizdecke, …"
+    },
+    {
+      "name": "before_bedtime",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Warm before bedtime",
+      "help": "Each evening, from her bedtime for the people of that room."
+    },
+    {
+      "name": "minutes_before",
+      "required": true,
+      "default": 30,
+      "selector": {
+        "number": {
+          "min": 5,
+          "max": 120,
+          "step": 5,
+          "unit_of_measurement": "min",
+          "mode": "box"
+        }
+      },
+      "label": "How long before",
+      "help": ""
+    },
+    {
+      "name": "run_minutes",
+      "required": true,
+      "default": 60,
+      "selector": {
+        "number": {
+          "min": 10,
+          "max": 480,
+          "step": 5,
+          "unit_of_measurement": "min",
+          "mode": "box"
+        }
+      },
+      "label": "Then off after",
+      "help": ""
+    },
+    {
+      "name": "skip_above",
+      "required": true,
+      "default": 20,
+      "selector": {
+        "number": {
+          "min": 10,
+          "max": 30,
+          "step": 0.5,
+          "unit_of_measurement": "°C",
+          "mode": "box"
+        }
+      },
+      "label": "Not when the bedroom is",
+      "help": "A warm room: no blanket."
+    },
+    {
+      "name": "offer_ac",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Offer the air conditioning",
+      "help": "On a really warm night, a button on the phone to cool the bedroom."
+    },
+    {
+      "name": "offer_ac_above",
+      "required": true,
+      "default": 24,
+      "selector": {
+        "number": {
+          "min": 18,
+          "max": 35,
+          "step": 0.5,
+          "unit_of_measurement": "°C",
+          "mode": "box"
+        }
+      },
+      "label": "Offer it from",
+      "help": ""
+    },
+    {
+      "name": "ask_first",
+      "required": true,
+      "default": false,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Ask first",
+      "help": "A button on the phone instead of switching it on by itself."
+    }
+  ],
+  "uses": [
+    {
+      "domain": "tuya",
+      "name": "Tuya plugs"
+    },
+    {
+      "domain": "localtuya",
+      "name": "LocalTuya"
+    },
+    {
+      "domain": "shelly",
+      "name": "Shelly"
+    },
+    {
+      "domain": "tplink",
+      "name": "TP-Link"
+    },
+    {
+      "domain": "sonoff",
+      "name": "Sonoff"
+    }
+  ]
+}

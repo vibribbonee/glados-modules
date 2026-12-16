@@ -39,7 +39,12 @@ from custom_components.glados.addon import (
 
 DOMAIN = "bins"
 PLATFORMS = {"waste_collection_schedule", "afvalwijzer", "afvalbeheer", "mijnafvalwijzer",
-             "rova", "recycleapp", "hacs_waste_collection_schedule", "wastecollection"}
+             "rova", "recycleapp", "hacs_waste_collection_schedule", "wastecollection", "hvcgroep",
+             "circulus", "twentemilieu", "cyclus", "avri", "rd4"}
+# The summary sensors ("pickup tomorrow: gft, paper") repeat the others: left out.
+SUMMARY = re.compile(r"pickup.?(today|tomorrow)|ophaling.?(vandaag|morgen)|(vandaag|morgen).?(opgehaald|ophalen)", re.I)
+# Street cleaning is no bin to put out, but worth knowing: the car may need to move.
+CLEANING = re.compile(r"clean|reiniging|veeg", re.I)
 NAMES = re.compile(r"\bbins?\b|waste|garbage|rubbish|trash|recycl|afval|gft|papier|paper|plastic|pmd|"
                    r"glass|glas|restafval|müll|muell|tonne|container|kliko|compost|organic", re.I)
 SAID_KEY = "bins said {}"
@@ -62,6 +67,8 @@ def _sensors(hass: HomeAssistant) -> list[str]:
         entry = registry.async_get(state.entity_id)
         if (entry and entry.platform in PLATFORMS) or NAMES.search(state.name or "") \
                 or NAMES.search(state.entity_id.split(".", 1)[1].replace("_", " ")):
+            if SUMMARY.search(f"{state.entity_id} {state.name}"):
+                continue
             if _when(state.state, state.attributes) is not None:
                 found.append(state.entity_id)
     return found
@@ -77,7 +84,8 @@ def _calendars(hass: HomeAssistant) -> list[str]:
 def _when(state: str, attributes: dict[str, Any]) -> date | None:
     """The collection day from a sensor's state or attributes."""
     today = dt_util.now().date()
-    days = attributes.get("daysTo", attributes.get("days_to", attributes.get("days")))
+    days = attributes.get("daysTo", attributes.get("days_to", attributes.get(
+        "days_until_pickup", attributes.get("days"))))
     if isinstance(days, (int, float)) or (isinstance(days, str) and days.isdigit()):
         return today + timedelta(days=int(days))
     text = (state or "").strip().lower()
@@ -85,6 +93,13 @@ def _when(state: str, attributes: dict[str, Any]) -> date | None:
         return today
     if text in ("tomorrow", "morgen"):
         return today + timedelta(days=1)
+    if text in ("overmorgen", "übermorgen", "day after tomorrow"):
+        return today + timedelta(days=2)
+    if m := re.match(r"^(\d{1,2})-(\d{1,2})-(\d{4})", text):  # 17-12-2026, as Dutch collectors write it
+        try:
+            return date(int(m[3]), int(m[2]), int(m[1]))
+        except ValueError:
+            return None
     if m := re.search(r"(?:in|over)\s+(\d+)\s+(?:days?|dagen|tagen?)", text):
         return today + timedelta(days=int(m.group(1)))
     if parsed := dt_util.parse_datetime(state or ""):
@@ -111,7 +126,8 @@ async def collections(hass: HomeAssistant, days: int = 7) -> list[dict[str, Any]
         state = hass.states.get(entity_id)
         if state and (day := _when(state.state, state.attributes)) and 0 <= (day - today).days <= days:
             what = _kind(state.name or entity_id, state.attributes)
-            found[(what.lower(), day)] = {"what": what, "day": day.isoformat(), "in_days": (day - today).days}
+            found[(what.lower(), day)] = {"what": what, "day": day.isoformat(), "in_days": (day - today).days,
+                                          **({"cleaning": True} if CLEANING.search(f"{entity_id} {what}") else {})}
     calendars = _calendars(hass)
     if calendars and hass.services.has_service("calendar", "get_events"):
         start = dt_util.start_of_local_day()
@@ -134,9 +150,15 @@ async def collections(hass: HomeAssistant, days: int = 7) -> list[dict[str, Any]
 
 
 def _line(items: list[dict[str, Any]], when: str) -> str:
-    names = [c["what"] for c in items]
-    joined = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-    return f"{joined} {'goes' if len(names) == 1 else 'go'} out {when}: collected tomorrow."
+    bins = [c["what"] for c in items if not c.get("cleaning")]
+    cleaning = any(c.get("cleaning") for c in items)
+    said = ""
+    if bins:
+        joined = bins[0] if len(bins) == 1 else ", ".join(bins[:-1]) + " and " + bins[-1]
+        said = f"{joined} {'goes' if len(bins) == 1 else 'go'} out {when}: collected tomorrow."
+    if cleaning:
+        said += (" " if said else "") + "The street is cleaned tomorrow: a car parked outside may need to move."
+    return said
 
 
 class Watch:
@@ -193,12 +215,20 @@ def briefing(hass: HomeAssistant, morning: bool) -> list[str]:
     for entity_id in _sensors(hass):
         state = hass.states.get(entity_id)
         if state and (day := _when(state.state, state.attributes)) and (day - today).days == want:
-            items.append({"what": _kind(state.name or entity_id, state.attributes)})
+            what = _kind(state.name or entity_id, state.attributes)
+            items.append({"what": what, **({"cleaning": True} if CLEANING.search(f"{entity_id} {what}") else {})})
     if not items:
         return []
-    names = sorted({i["what"] for i in items})
-    joined = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-    return [f"{joined} is collected today." if morning else _line([{"what": n} for n in names], "tonight")]
+    if not morning:
+        return [_line(items, "tonight")]
+    names = sorted({i["what"] for i in items if not i.get("cleaning")})
+    said = []
+    if names:
+        joined = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+        said.append(f"{joined} is collected today.")
+    if any(i.get("cleaning") for i in items):
+        said.append("The street is cleaned today.")
+    return said
 
 
 def available(hass: HomeAssistant) -> bool:

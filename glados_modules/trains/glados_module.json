@@ -55,5 +55,39 @@
       "help": "How long before leaving home she checks the train and says if it changed. 0: only leave now."
     }
   ],
-  "image": "icon.svg"
+  "image": "icon.svg",
+  "uses": [
+    {
+      "domain": "nederlandse_spoorwegen",
+      "name": "Nederlandse Spoorwegen"
+    },
+    {
+      "domain": "nmbs",
+      "name": "NMBS"
+    },
+    {
+      "domain": "deutsche_bahn",
+      "name": "Deutsche Bahn"
+    },
+    {
+      "domain": "db_infoscreen",
+      "name": "DB Infoscreen"
+    },
+    {
+      "domain": "trafikverket_train",
+      "name": "Trafikverket"
+    },
+    {
+      "domain": "uk_transport",
+      "name": "UK Transport"
+    },
+    {
+      "domain": "irish_rail_transport",
+      "name": "Irish Rail"
+    },
+    {
+      "domain": "sbb",
+      "name": "SBB"
+    }
+  ]
 }

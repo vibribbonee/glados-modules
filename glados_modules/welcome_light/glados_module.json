@@ -1,0 +1,69 @@
+{
+  "name": "Welcome light",
+  "icon": "mdi:lightbulb-on-outline",
+  "image": "icon.svg",
+  "what": "Coming home in the dark: a light is already on, dim and warm, in the room you walk into.",
+  "version": "1.0.0",
+  "glados": "0.41.0",
+  "requirements": [],
+  "needs": [
+    "Lights"
+  ],
+  "setup": "1. Pick the welcome lights in this module's settings (or label them glados_welcome): the hall, a lamp by the door, a bedroom strip.\n2. Set how bright.\n\nAfter sunset, someone back after ten minutes away: the lights in the room they're in go on (waiting for its presence sensor if it has one), else all of them. A room with a light already on is left alone.",
+  "settings": [
+    {
+      "name": "lights",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "light",
+          "multiple": true
+        }
+      },
+      "label": "Welcome lights",
+      "help": "Empty: lights labelled glados_welcome."
+    },
+    {
+      "name": "brightness",
+      "required": true,
+      "default": 30,
+      "selector": {
+        "number": {
+          "min": 5,
+          "max": 100,
+          "step": 5,
+          "unit_of_measurement": "%",
+          "mode": "box"
+        }
+      },
+      "label": "Brightness",
+      "help": "Dim and warm, so nobody is blinded."
+    }
+  ],
+  "uses": [
+    {
+      "domain": "hue",
+      "name": "Philips Hue"
+    },
+    {
+      "domain": "wled",
+      "name": "WLED"
+    },
+    {
+      "domain": "yeelight",
+      "name": "Yeelight"
+    },
+    {
+      "domain": "zha",
+      "name": "Zigbee (ZHA)"
+    },
+    {
+      "domain": "mqtt",
+      "name": "Zigbee2MQTT"
+    },
+    {
+      "domain": "matter",
+      "name": "Matter"
+    }
+  ]
+}

@@ -168,3 +168,114 @@ async def test_picked_entities_win(home, tmp_path: Path) -> None:
     save_module_settings(hass, "vacuum", {"vacuums": ["vacuum.b"]})
     import sys
     assert sys.modules["glados_modules.vacuum"].vacuums(hass) == ["vacuum.b"]
+
+
+async def test_bed_warmer(home, tmp_path: Path, freezer, monkeypatch) -> None:
+    """Warmed before bedtime and off after its run; a warm night skipped; 'warm my bed'."""
+    import sys
+    hass = home.hass
+    freezer.move_to(dt_util.now().replace(hour=21, minute=50))
+    home.entity("switch.electric_blanket", "off", area=home.bedroom, friendly_name="Electric blanket")
+    await _start(hass, tmp_path)
+    module = sys.modules["glados_modules.bed_warmer"]
+    on = async_mock_service(hass, "homeassistant", "turn_on")
+    off = async_mock_service(hass, "homeassistant", "turn_off")
+    said: list[str] = []
+
+    async def announce(hass, request, context=None):
+        said.append(request.facts)
+        return {"spoken": True}
+
+    monkeypatch.setattr(module, "async_announce", announce)
+    bed = dt_util.now().replace(hour=22, minute=15, second=0, microsecond=0)
+    monkeypatch.setattr(module, "bedtime", lambda hass, area, now: bed)
+    warmer = module.Warmer(hass)
+    [done] = await warmer.tick()  # 21:50, bedtime 22:15, 30 minutes before: warm
+    assert done["warming"] == "switch.electric_blanket" and on and "ready at 22:15" in said[0]
+    assert await warmer.tick() == []  # once a night
+    hass.states.async_set("switch.electric_blanket", "on")
+    freezer.tick(timedelta(minutes=61))
+    assert (await warmer.tick()) == [{"off": "switch.electric_blanket"}] and off
+    # A warm night: skipped.
+    hass.states.async_set("switch.electric_blanket", "off")
+    hass.states.async_set("sensor.bedroom_temperature", "23", {"device_class": "temperature"})
+    bed = bed + timedelta(days=1)
+    freezer.move_to(bed - timedelta(minutes=20))
+    [done] = await warmer.tick()
+    assert done["skipped"] == "switch.electric_blanket"
+    # Asked for: on now.
+    result = await _call(hass, "warm_bed", minutes=20)
+    assert result["warming"].lower() == "electric blanket"
+
+
+async def test_guests(home, tmp_path: Path) -> None:
+    hass = home.hass
+    home.entity("switch.router_guest_wifi_5g", "off", friendly_name="Router Guest WIFI 5G")
+    await _start(hass, tmp_path)
+    on = async_mock_service(hass, "switch", "turn_on")
+    off = async_mock_service(hass, "switch", "turn_off")
+    result = await _call(hass, "guests", on=True)
+    assert result["guest_wifi"] == "on" and on[-1].data["entity_id"] == ["switch.router_guest_wifi_5g"]
+    assert (await _call(hass, "guests"))["guest_mode"]
+    await _call(hass, "guests", on=False)
+    assert off[-1].data["entity_id"] == ["switch.router_guest_wifi_5g"]
+    assert not (await _call(hass, "guests"))["guest_mode"]
+
+
+async def test_hvc_bins_and_street_cleaning(home, tmp_path: Path) -> None:
+    """HVC Groep: a date per bin with days_until_pickup; the summary sensors left out;
+    street cleaning said as its own line."""
+    import sys
+    from homeassistant.helpers import entity_registry as er
+    hass = home.hass
+    tomorrow = (dt_util.now() + timedelta(days=1)).date()
+    reg = er.async_get(hass)
+    for key, name, state, attrs in (
+            ("gft", "Green bin (organic)", tomorrow.strftime("%d-%m-%Y"), {"days_until_pickup": 1, "day": "tomorrow"}),
+            ("cleaning", "Cleaning", tomorrow.isoformat(), {"days_until_pickup": 1}),
+            ("pickup_tomorrow", "Pickup tomorrow", "gft", {})):
+        reg.async_get_or_create("sensor", "hvcgroep", key, suggested_object_id=f"hvc_{key}")
+        hass.states.async_set(f"sensor.hvc_{key}", state, {"friendly_name": name, **attrs})
+    await _start(hass, tmp_path)
+    bins = sys.modules["glados_modules.bins"]
+    found = await bins.collections(hass)
+    assert {c["what"] for c in found} == {"Green bin (organic)", "Cleaning"}
+    [line] = bins.briefing(hass, morning=False)
+    assert line.startswith("Green bin (organic) goes out tonight") and "street is cleaned tomorrow" in line
+
+
+async def test_receipt_printer_lists_by_any_name(home, tmp_path: Path) -> None:
+    """A list by its name, its alias or another name from the settings; the printer's own
+    list layout; a store goes to Household Shopping."""
+    import sys
+    from homeassistant.config_entries import ConfigEntryState
+    from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    hass = home.hass
+    printer = MockConfigEntry(domain="epson_receipt_printer", title="Epson")
+    printer.add_to_hass(hass)
+    printer.mock_state(hass, ConfigEntryState.LOADED)
+    reg = er.async_get(hass)
+    for key, name in (("shopping_list", "Shopping list"), ("byte", "Byte's list")):
+        reg.async_get_or_create("todo", "local_todo", key, suggested_object_id=key)
+        hass.states.async_set(f"todo.{key}", "2", {"friendly_name": name})
+    reg.async_update_entity("todo.byte", aliases={"the cat's list"})
+    await _start(hass, tmp_path)
+    from custom_components.glados.addon import save_module_settings
+    save_module_settings(hass, "receipt_printer", {"other_names": "Shopping list: boodschappen, groceries"})
+    module = sys.modules["glados_modules.receipt_printer"]
+    assert module._find_list(hass, "boodschappen", None) == "todo.shopping_list"
+    assert module._find_list(hass, "the cat's list", None) == "todo.byte"
+    assert module._find_list(hass, "byte", None) == "todo.byte"
+    assert module._find_list(hass, "", None) == "todo.shopping_list"
+    assert module._find_list(hass, "rocket parts", None) is None
+    printed = async_mock_service(hass, "epson_receipt_printer", "print_shopping_list")
+    trips = async_mock_service(hass, "household_shopping", "request")
+    await hass.config_entries.async_reload(hass.config_entries.async_entries("glados")[0].entry_id)
+    await hass.async_block_till_done()
+    assert (await _call(hass, "print_receipt", what="list", list_name="groceries"))["printed"]
+    assert printed[-1].data["entity_id"] == "todo.shopping_list"
+    missing = await _call(hass, "print_receipt", what="list", list_name="rocket parts")
+    assert not missing["printed"] and "Byte's list" in missing["lists"]
+    await _call(hass, "print_receipt", what="list", store="Albert Heijn")
+    assert trips[-1].data == {"operation": "start", "store": "Albert Heijn"}

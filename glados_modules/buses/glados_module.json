@@ -39,5 +39,43 @@
       "help": "Subtracted to say when to leave."
     }
   ],
-  "image": "icon.svg"
+  "image": "icon.svg",
+  "uses": [
+    {
+      "domain": "gtfs_rt",
+      "name": "GTFS realtime"
+    },
+    {
+      "domain": "hvv_departures",
+      "name": "HVV"
+    },
+    {
+      "domain": "rejseplanen",
+      "name": "Rejseplanen"
+    },
+    {
+      "domain": "vasttrafik",
+      "name": "Västtrafik"
+    },
+    {
+      "domain": "ovapi",
+      "name": "OVapi"
+    },
+    {
+      "domain": "nmbs",
+      "name": "NMBS"
+    },
+    {
+      "domain": "wienerlinien",
+      "name": "Wiener Linien"
+    },
+    {
+      "domain": "ruter",
+      "name": "Ruter"
+    },
+    {
+      "domain": "transport_nsw",
+      "name": "Transport NSW"
+    }
+  ]
 }

@@ -50,5 +50,11 @@
       "label": "Date on labels",
       "help": "How \"today's date\" is printed."
     }
+  ],
+  "uses": [
+    {
+      "domain": "brother_label_printer",
+      "name": "Brother Network Label Printer"
+    }
   ]
 }

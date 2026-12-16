@@ -62,5 +62,47 @@
       "help": "Solar production that counts as a good moment."
     }
   ],
-  "image": "icon.svg"
+  "image": "icon.svg",
+  "uses": [
+    {
+      "domain": "nordpool",
+      "name": "Nord Pool"
+    },
+    {
+      "domain": "tibber",
+      "name": "Tibber"
+    },
+    {
+      "domain": "entsoe",
+      "name": "ENTSO-e"
+    },
+    {
+      "domain": "frank_energie",
+      "name": "Frank Energie"
+    },
+    {
+      "domain": "easyenergy",
+      "name": "easyEnergy"
+    },
+    {
+      "domain": "energyzero",
+      "name": "EnergyZero"
+    },
+    {
+      "domain": "forecast_solar",
+      "name": "Forecast.Solar"
+    },
+    {
+      "domain": "solaredge",
+      "name": "SolarEdge"
+    },
+    {
+      "domain": "enphase_envoy",
+      "name": "Enphase"
+    },
+    {
+      "domain": "solarman",
+      "name": "Solarman"
+    }
+  ]
 }

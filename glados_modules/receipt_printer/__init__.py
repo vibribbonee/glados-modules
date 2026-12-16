@@ -11,6 +11,8 @@ anything else prints as it was said.
 
 from __future__ import annotations
 
+import re
+
 from typing import Any
 
 import probatio as p
@@ -46,30 +48,68 @@ async def _list_items(hass: HomeAssistant, entity_id: str) -> list[str]:
     return [str(i.get("summary")) for i in (reply or {}).get(entity_id, {}).get("items", [])]
 
 
-def _find_list(hass: HomeAssistant, name: str, person: Any) -> str | None:
-    lists = hass.states.async_entity_ids("todo")
+def _settings(hass: HomeAssistant) -> dict[str, Any]:
     from custom_components.glados.addon import module_settings
-    usual = str(module_settings(hass, "receipt_printer").get("list") or "")
+    return module_settings(hass, DOMAIN)
+
+
+def _plain(text: str) -> str:
+    return re.sub(r"[^a-z0-9 ]", "", text.lower().replace("'s", "s")).strip()
+
+
+def list_names(hass: HomeAssistant) -> dict[str, list[str]]:
+    """{to-do list: every name it goes by}: its name, its aliases in Home Assistant (the
+    names for voice assistants), and the other names given in the settings."""
+    from homeassistant.helpers import entity_registry as er
+    settings = _settings(hass)
+    allowed = [e for e in settings.get("lists") or [] if isinstance(e, str)]
+    registry = er.async_get(hass)
+    found: dict[str, list[str]] = {}
+    for entity_id in allowed or hass.states.async_entity_ids("todo"):
+        state = hass.states.get(entity_id)
+        if state is None:
+            continue
+        entry = registry.async_get(entity_id)
+        names = [state.name or entity_id, *[a for a in (entry.aliases if entry else ()) if isinstance(a, str)]]
+        found[entity_id] = names
+    # "Shopping list: boodschappen, groceries", one list per line.
+    for line in str(settings.get("other_names") or "").splitlines():
+        head, _, rest = line.partition(":")
+        target = next((e for e, names in found.items()
+                       if _plain(head) in (_plain(n) for n in names) or _plain(head) == e.split(".", 1)[-1]), None)
+        if target and rest.strip():
+            found[target] += [n.strip() for n in re.split(r"[,;]", rest) if n.strip()]
+    return found
+
+
+def _find_list(hass: HomeAssistant, name: str, person: Any) -> str | None:
+    lists = list_names(hass)
     if name:
-        named = [e for e in lists if name.lower() in (hass.states.get(e).name or e).lower()]
-        if named:
-            return named[0]
+        wanted = _plain(name).removesuffix(" list").strip()
+        exact = [e for e, names in lists.items() if wanted in (_plain(n) for n in names)]
+        part = [e for e, names in lists.items() if any(wanted and wanted in _plain(n) for n in names)]
+        return (exact or part or [None])[0]
     if person is not None:
         from custom_components.glados.people import own_list
-        if own := own_list(hass, person):
+        if (own := own_list(hass, person)) in lists:
             return own
-    if usual in lists and not name:
+    usual = str(_settings(hass).get("list") or "")
+    if usual in lists:
         return usual
-    shopping = [e for e in lists if "shopping" in e or "boodschap" in e]
-    return (shopping or lists or [None])[0]
+    shopping = [e for e, names in lists.items() if any(re.search(r"shopping|boodschap|einkauf|course", n, re.I)
+                                                      for n in names)]
+    return (shopping or list(lists) or [None])[0]
 
 
 class PrintReceipt(GladosTool):
     name = "print_receipt"
     description = ("Print on the receipt printer, only when asked: what 'day' (today's plan), 'list' (a to-do "
-                   "or shopping list; list_name optional) or 'text' (the words in text).")
+                   "or shopping list: list_name as said, empty for their own or the shopping list; store when "
+                   "they name a shop) or 'text' (the words in text). When the list isn't found, the reply "
+                   "lists the ones there are: ask which.")
     parameters = p.Schema({p.Required("what"): p.In(["day", "list", "text"]),
-                           p.Optional("text", default=""): str, p.Optional("list_name", default=""): str})
+                           p.Optional("text", default=""): str, p.Optional("list_name", default=""): str,
+                           p.Optional("store", default=""): str})
 
     async def run(self, hass: HomeAssistant, args: dict, llm_context: llm.LLMContext) -> llm.ToolResult:
         from custom_components.glados.llm_api import _here
@@ -83,10 +123,23 @@ class PrintReceipt(GladosTool):
             facts = await async_facts(hass, dict(data.options) if data else {}, morning=True)
             title, lines = dt_util.now().strftime("%A %d %B"), [l.strip() for l in facts.split("\n") if l.strip()]
         elif args["what"] == "list":
+            store = str(args.get("store") or "").strip()
+            if store and not args["list_name"] and hass.services.has_service("household_shopping", "request"):
+                # Household Shopping keeps the list per store: a trip prints that store's receipt.
+                await hass.services.async_call("household_shopping", "request",
+                                               {"operation": "start", "store": store}, blocking=True)
+                return llm.ToolResult(data={"printed": True, "trip": store})
             person = who_is_asking(hass, llm_context) if llm_context else None
             todo = _find_list(hass, args["list_name"], person)
             if todo is None:
-                return llm.ToolResult(data={"printed": False, "why": "no to-do list found"})
+                return llm.ToolResult(data={"printed": False, "why": "no list by that name",
+                                            "lists": [names[0] for names in list_names(hass).values()]})
+            if hass.services.has_service(PRINTER_DOMAIN, "print_shopping_list"):
+                data = {"config_entry_id": entry.entry_id, "entity_id": todo}
+                if store:
+                    data["store"] = store
+                await hass.services.async_call(PRINTER_DOMAIN, "print_shopping_list", data, blocking=True)
+                return llm.ToolResult(data={"printed": True, "list": hass.states.get(todo).name, "on": entry.title})
             title = hass.states.get(todo).name or "List"
             lines = [f"[ ] {item}" for item in await _list_items(hass, todo)] or ["(nothing on it)"]
         else:
@@ -104,5 +157,8 @@ def available(hass: HomeAssistant) -> bool:
 
 
 def addon(hass: HomeAssistant) -> Addon:
-    return Addon(domain=DOMAIN, name="Receipt printer", tools=lambda data: [PrintReceipt(data)],
-                 prompt=lambda hass: "To print the day, a list or a note on paper, use print_receipt.")
+    def prompt(hass: HomeAssistant) -> str:
+        names = ", ".join(n for names in list_names(hass).values() for n in names[:3])
+        return f"To print the day, a list or a note on paper, use print_receipt. Lists: {names}."
+
+    return Addon(domain=DOMAIN, name="Receipt printer", tools=lambda data: [PrintReceipt(data)], prompt=prompt)

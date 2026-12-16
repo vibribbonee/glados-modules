@@ -27,5 +27,19 @@
       "help": "Empty: every script and scene with the label \"routine\". Nothing else is run, so a misheard sentence can't start something unexpected."
     }
   ],
-  "image": "icon.svg"
+  "image": "icon.svg",
+  "uses": [
+    {
+      "domain": "script",
+      "name": "Scripts"
+    },
+    {
+      "domain": "scene",
+      "name": "Scenes"
+    },
+    {
+      "domain": "broadlink",
+      "name": "Broadlink"
+    }
+  ]
 }

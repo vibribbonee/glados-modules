@@ -63,5 +63,27 @@
       "label": "At bedtime",
       "help": "A print still running is mentioned."
     }
+  ],
+  "uses": [
+    {
+      "domain": "bambu_lab",
+      "name": "Bambu Lab"
+    },
+    {
+      "domain": "octoprint",
+      "name": "OctoPrint"
+    },
+    {
+      "domain": "prusalink",
+      "name": "PrusaLink"
+    },
+    {
+      "domain": "moonraker",
+      "name": "Moonraker"
+    },
+    {
+      "domain": "elegoo_printer",
+      "name": "Elegoo"
+    }
   ]
 }

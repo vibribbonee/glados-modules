@@ -59,5 +59,19 @@
       "label": "At bedtime",
       "help": "\"Post came today at …\" in the bedtime briefing."
     }
+  ],
+  "uses": [
+    {
+      "domain": "zha",
+      "name": "Zigbee (ZHA)"
+    },
+    {
+      "domain": "mqtt",
+      "name": "Zigbee2MQTT / MQTT"
+    },
+    {
+      "domain": "xiaomi_ble",
+      "name": "Xiaomi BLE"
+    }
   ]
 }

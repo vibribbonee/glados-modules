@@ -37,5 +37,11 @@
       "label": "Keep playing similar music",
       "help": "After a song or artist, Music Assistant's radio mode continues with similar music."
     }
+  ],
+  "uses": [
+    {
+      "domain": "music_assistant",
+      "name": "Music Assistant"
+    }
   ]
 }
