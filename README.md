@@ -10,6 +10,7 @@ repository is in her default list.
 | **Buses** | "When's the next bus?", and when to leave for it. | Public transport departure sensors. |
 | **Parcels** | "Any parcels?", and how many come today in the morning briefing. | A parcel tracking integration (17TRACK, Parcel App, PostNL, …). |
 | **Letterbox** | Says when post comes; "any post today?". | A sensor on the letterbox. |
+| **Shopping** | At a shop with things on the shopping list: the list on your phone. | A to-do list, zones for your shops, the app on your phone. |
 | **Bins** | Which bin goes out tomorrow, the evening before; "which bin is it this week?". | A waste collection integration, or a bin calendar. |
 | **Weather warnings** | Orange and red warnings said once, with when; in the briefing. | Meteoalarm, DWD, NWS or a similar integration. |
 | **Energy** | The cheapest hours for the washing machine; a good moment when the sun is strong. | Hourly energy prices (Nord Pool, Tibber, ENTSO-e, …) or solar power. |

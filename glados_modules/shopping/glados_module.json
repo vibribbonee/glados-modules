@@ -1,0 +1,41 @@
+{
+  "name": "Shopping",
+  "what": "At a shop with things on the shopping list: the list, on your phone.",
+  "version": "1.0.0",
+  "requirements": [],
+  "icon": "mdi:cart-outline",
+  "glados": "0.45.0",
+  "needs": [
+    "A shopping list (any to-do list)",
+    "Zones for the shops you go to",
+    "The Home Assistant app on your phone"
+  ],
+  "setup": "1. Add a zone for each shop you go to (Settings \u2192 Areas, labels & zones \u2192 Zones).\n2. Keep your shopping list in a to-do list (one named shopping or groceries is found by itself).\n\nArrive at a shop with things on the list, and the list comes to your phone.",
+  "image": "icon.svg",
+  "settings": [
+    {
+      "name": "zones",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "zone",
+          "multiple": true
+        }
+      },
+      "label": "Shops",
+      "help": "Empty: zones named like a shop (supermarket, Albert Heijn, Lidl, \u2026)."
+    },
+    {
+      "name": "lists",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "todo",
+          "multiple": true
+        }
+      },
+      "label": "Shopping lists",
+      "help": "Empty: to-do lists named shopping, groceries or boodschappen."
+    }
+  ]
+}

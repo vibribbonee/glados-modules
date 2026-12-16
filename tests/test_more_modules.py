@@ -404,3 +404,22 @@ async def test_focus_survives_a_restart(home, tmp_path: Path, freezer) -> None:
     await hass.async_block_till_done()
     assert on[-1].data == {"entity_id": "light.desk_strip", "brightness": 120, "rgb_color": [10, 20, 30]}
     assert not focus.SESSIONS and not focus.PHASES
+
+
+async def test_shopping_list_at_the_shop(home, tmp_path: Path) -> None:
+    """Arriving at a shop with items on the list: the list goes to their phone, once."""
+    import sys
+    from homeassistant.core import SupportsResponse
+    hass = home.hass
+    hass.states.async_set("zone.lidl", "0", {"friendly_name": "Lidl"})
+    hass.states.async_set("todo.shopping_list", "2", {"friendly_name": "Shopping list"})
+    await _start(hass, tmp_path)
+    async_mock_service(hass, "todo", "get_items", supports_response=SupportsResponse.ONLY,
+                       response={"todo.shopping_list": {"items": [{"summary": "milk"}, {"summary": "eggs"}]}})
+    sent = async_mock_service(hass, "notify", "send_message")
+    watch = sys.modules["glados_modules.shopping"].Watch(hass)
+    hass.states.async_set("person.morgan", "Lidl", hass.states.get("person.morgan").attributes)
+    await hass.async_block_till_done()  # her running watch sends it
+    [push] = sent
+    assert "milk, eggs" in push.data["message"] and "2 on the list" in push.data["title"]
+    assert not await watch.arrived("person.morgan")  # not again within the hour
