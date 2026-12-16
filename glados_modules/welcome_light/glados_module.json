@@ -3,13 +3,13 @@
   "icon": "mdi:lightbulb-on-outline",
   "image": "icon.svg",
   "what": "Coming home in the dark: a light is already on, dim and warm, in the room you walk into.",
-  "version": "1.0.0",
-  "glados": "0.41.0",
+  "version": "1.1.0",
+  "glados": "0.42.0",
   "requirements": [],
   "needs": [
     "Lights"
   ],
-  "setup": "1. Pick the welcome lights in this module's settings (or label them glados_welcome): the hall, a lamp by the door, a bedroom strip.\n2. Set how bright.\n\nAfter sunset, someone back after ten minutes away: the lights in the room they're in go on (waiting for its presence sensor if it has one), else all of them. A room with a light already on is left alone.",
+  "setup": "1. Pick the welcome lights under Settings: the hall, a lamp by the door, a bedroom strip.\n2. Set how bright.\n\nAfter sunset, someone back after ten minutes away: the lights in the room they're in go on (waiting for its presence sensor if it has one), else all of them. A room with a light already on is left alone.",
   "settings": [
     {
       "name": "lights",

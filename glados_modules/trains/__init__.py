@@ -415,7 +415,7 @@ class TrainWatch:
         result = await async_announce(
             self.hass,
             AnnounceRequest(facts=line, voice=VOICE_ANNOUNCER, ignore_schedule=True,
-                            glados_line=glados, area=area),
+                            glados_line=glados, area=area, important=True),
         )
         if not result.get("spoken"):
             targets = sorted({x for p in (people or people_home(self.hass)) for x in phones(self.hass, p)})

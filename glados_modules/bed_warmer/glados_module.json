@@ -3,13 +3,13 @@
   "icon": "mdi:bed-clock",
   "image": "icon.svg",
   "what": "A warm bed at bedtime from her own bedtime per person; off on a timer; skipped on warm nights, with the air conditioning offered instead. \"Warm my bed\" any time.",
-  "version": "1.0.0",
-  "glados": "0.41.0",
+  "version": "1.1.0",
+  "glados": "0.42.0",
   "requirements": [],
   "needs": [
     "An electric blanket or heated mattress pad on a smart plug (or with its own integration)"
   ],
-  "setup": "1. Put the blanket on a smart plug and the plug in the bedroom. Name it blanket, heated mattress or deken, or pick it in the settings.\n2. Install this module.\n\nShe warms the bed before the bedtime she knows for the people of that room, and switches it off after the run time. Your own blanket automations can go once this works.",
+  "setup": "1. Put the blanket or heated mattress on a smart plug, in the bedroom.\n2. Pick the plug under Settings (one with blanket or heated mattress in its name is found by itself).\n\nShe warms the bed before the bedtime she knows for the people of that room, and switches it off after the run time. Your own blanket automations can go once this works.",
   "settings": [
     {
       "name": "warmers",

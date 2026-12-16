@@ -279,3 +279,61 @@ async def test_receipt_printer_lists_by_any_name(home, tmp_path: Path) -> None:
     assert not missing["printed"] and "Byte's list" in missing["lists"]
     await _call(hass, "print_receipt", what="list", store="Albert Heijn")
     assert trips[-1].data == {"operation": "start", "store": "Albert Heijn"}
+
+
+async def test_person_profiles_fill_in_bedtime_and_answer_food(home, tmp_path: Path) -> None:
+    """Unshared bedtimes reach her; food on request; care notes never."""
+    import sys
+    from homeassistant.core import SupportsResponse
+    hass = home.hass
+
+    async def get(call):
+        return {"people": {"person.morgan": {"bedtime": "23:15", "allergies": ["peanuts"],
+                                             "diet": "vegetarian", "medical_notes": "private"}}}
+
+    hass.services.async_register("person_profiles", "get", get, supports_response=SupportsResponse.ONLY)
+    await _start(hass, tmp_path)
+    await hass.async_block_till_done()
+    from custom_components.glados.people import profile, real_people
+    morgan = next(p for p in real_people(hass) if p.entity_id == "person.morgan")
+    assert profile(hass, morgan, "bedtime") == "23:15"
+    assert profile(hass, morgan, "medical_notes") is None
+    food = await _call(hass, "food_preferences", person="morgan")
+    [only] = food["people"].values()
+    assert only == {"allergies": ["peanuts"], "diet": "vegetarian"}
+    assert "medical_notes" not in str(sys.modules["glados_modules.person_profiles"].PROFILES)
+
+
+async def test_printer_plug_and_filament_dryer(home, tmp_path: Path) -> None:
+    """Plugs found by name; the plug offered off once a print has cooled, never during
+    one; a drying run switches the dryer off at its end."""
+    import sys
+    from datetime import timedelta
+    hass = home.hass
+    home.entity("switch.3d_printer", "on", friendly_name="3D Printer")
+    home.entity("switch.filament_dryer", "off", friendly_name="Filament Dryer")
+    home.entity("switch.filament_dryer_outlet_control_protect", "on", friendly_name="Filament Dryer Outlet control protect")
+    home.entity("sensor.p1s_print_status", "printing", friendly_name="P1S Print status",
+                options=["printing", "finish", "idle"], device_class="enum")
+    await _start(hass, tmp_path)
+    switched = async_mock_service(hass, "switch", "turn_off")
+    on = async_mock_service(hass, "switch", "turn_on")
+    module = sys.modules["glados_modules.printer3d"]
+    assert module.printer_plug(hass) == "switch.3d_printer" and module.dryer(hass) == "switch.filament_dryer"
+    off = await _call(hass, "printer_power", on=False)
+    assert off["done"] is False and not switched
+    from custom_components.glados.addon import save_module_settings
+    save_module_settings(hass, "printer3d", {"ask_first": False})
+    plugs = module.Plugs(hass)
+    plugs.memory = hass.config_entries.async_entries("glados")[0].runtime_data.memory
+    hass.states.async_set("sensor.p1s_print_status", "finish", {"options": ["printing", "finish", "idle"]})
+    plugs.memory.set(module.PRINTED, dt_util.now().isoformat())
+    await plugs.tick(dt_util.now() + timedelta(minutes=10))
+    assert not switched
+    await plugs.tick(dt_util.now() + timedelta(minutes=31))
+    assert switched[-1].data["entity_id"] == "switch.3d_printer"
+    dry = await _call(hass, "dry_filament", hours=4)
+    assert dry["drying"] and on[-1].data["entity_id"] == "switch.filament_dryer"
+    hass.states.async_set("switch.filament_dryer", "on")
+    await plugs.tick(dt_util.now() + timedelta(hours=4, minutes=1))
+    assert switched[-1].data["entity_id"] == "switch.filament_dryer"

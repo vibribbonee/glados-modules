@@ -1,0 +1,34 @@
+{
+  "name": "Person profiles",
+  "icon": "mdi:card-account-details-outline",
+  "image": "icon.svg",
+  "what": "Everything people put in Person Profiles, for her: bedtimes and wake-up times, and \"what can I cook for Alex?\".",
+  "version": "1.0.0",
+  "glados": "0.42.0",
+  "requirements": [],
+  "needs": [
+    {
+      "name": "Person Profiles",
+      "repository": "vibribbonee/ha-person-profiles"
+    }
+  ],
+  "uses": [
+    {
+      "domain": "person_profiles",
+      "name": "Person Profiles"
+    }
+  ],
+  "setup": "1. Install Person Profiles (the button above) and fill in a profile per person.\n2. Install this module and let GLaDOS restart.\n\nWithout this module she still reads what a profile shares on the person entity (pronouns, birthday, preferred name). With it she also uses what you keep unshared there, like bedtimes and wake-up times, and can answer food questions. Care notes and contact details never reach her.",
+  "settings": [
+    {
+      "name": "food",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Food questions",
+      "help": "Diets, allergies and dislikes, when cooking or ordering comes up."
+    }
+  ]
+}

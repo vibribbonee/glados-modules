@@ -49,13 +49,21 @@ def pets(hass: HomeAssistant) -> list[str]:
     return [n.strip() for n in re.split(r"[,;]", names) if n.strip()]
 
 
+def _picked(hass: HomeAssistant, name: str) -> list[str]:
+    return [e for e in module_settings(hass, DOMAIN).get(name) or [] if isinstance(e, str)]
+
+
 def feeders(hass: HomeAssistant) -> list[str]:
+    if picked := _picked(hass, "feeders"):
+        return picked
     return [s.entity_id for s in hass.states.async_all(("sensor", "binary_sensor", "event"))
             if FEEDER.search(s.entity_id) and ("last" in s.entity_id or s.domain != "sensor"
                                                or s.attributes.get("device_class") == "timestamp")]
 
 
 def litter(hass: HomeAssistant) -> list[str]:
+    if picked := _picked(hass, "litter"):
+        return picked
     return [s.entity_id for s in hass.states.async_all(("sensor", "binary_sensor", "vacuum"))
             if LITTER.search(s.entity_id) or LITTER.search(s.name or "")]
 

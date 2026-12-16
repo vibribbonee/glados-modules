@@ -2,8 +2,8 @@
   "name": "Weather warnings",
   "icon": "mdi:weather-lightning-rainy",
   "what": "Official weather warnings said plainly, once, in the rooms where people are.",
-  "version": "1.0.0",
-  "glados": "0.40.0",
+  "version": "1.1.0",
+  "glados": "0.42.0",
   "requirements": [],
   "needs": [
     "A weather warning integration: Meteoalarm, DWD Weather Warnings, NWS Alerts, KNMI, …"

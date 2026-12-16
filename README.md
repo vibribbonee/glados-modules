@@ -24,6 +24,7 @@ repository is in her default list.
 | **Guests** | "We have guests": the guest WiFi on, polite about the residents' private things. | Nothing (a guest WiFi switch does more). |
 | **Appliances** | "The washing machine is done", with how long it ran. | A smart plug that measures power. |
 | **Welcome light** | Coming home in the dark: a dim, warm light already on in your room. | Lights. |
+| **Person profiles** | Bedtimes, wake-up times and preferred temperatures from Person Profiles, also when not shared on the person; "what can I cook for Alex?". | Person Profiles. |
 | **Plants** | A thirsty plant, said in its room; a push in the evening. | Soil moisture sensors or the Plant integration. |
 | **Label printer** | "Print a label that says Spices". | [Brother Network Label Printer](https://github.com/vibribbonee/ha-brother-label-printer). |
 | **Receipt printer** | "Print my day", "print the shopping list". | [Epson Receipt Printer](https://github.com/vibribbonee/ha-epson-receipt-printer). |

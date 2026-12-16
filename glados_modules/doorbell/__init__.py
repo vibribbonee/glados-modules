@@ -112,7 +112,7 @@ class Watch:
         line = line if line.endswith(".") else line + "."
         if people_home(self.hass):
             result = await async_announce(self.hass, AnnounceRequest(facts=line, voice=VOICE_ANNOUNCER,
-                                                                     ignore_schedule=True))
+                                                                     ignore_schedule=True, important=True))
             if result.get("spoken"):
                 return line
         from custom_components.glados.people import phones, real_people

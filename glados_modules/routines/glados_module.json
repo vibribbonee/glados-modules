@@ -2,13 +2,13 @@
   "name": "Routines",
   "icon": "mdi:play-box-multiple-outline",
   "what": "Runs a script, scene or automation by its name: \"movie time\", \"we're leaving\".",
-  "version": "1.0.0",
-  "glados": "0.40.0",
+  "version": "1.1.0",
+  "glados": "0.42.0",
   "requirements": [],
   "needs": [
     "Scripts, scenes or automations in Home Assistant"
   ],
-  "setup": "1. Install this module and let GLaDOS restart.\n2. Choose which ones she may run: pick them under Settings on this card, or give scripts and scenes the label \"routine\".\n3. Give them names you'd say, or add aliases (the entity's settings → Aliases): \"movie time\", \"good night\".\n\nThen say the name. \"What routines are there?\" lists them.",
+  "setup": "1. Pick the scripts and scenes she may run under Settings.\n2. She runs them by their name, or by their aliases in Home Assistant (the entity's settings → Voice assistants → Aliases): \"movie time\", \"good night\".\n\nThen say the name. \"What routines are there?\" lists them.",
   "settings": [
     {
       "name": "routines",

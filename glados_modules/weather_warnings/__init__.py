@@ -152,7 +152,7 @@ class Watch:
             data.memory.set(key, "said")
             text = line(warning)
             result = await async_announce(self.hass, AnnounceRequest(facts=text, voice=VOICE_ANNOUNCER,
-                                                                     ignore_schedule=True))
+                                                                     ignore_schedule=True, important=True))
             if not result.get("spoken"):
                 from custom_components.glados.people import phones, real_people
                 targets = sorted({t for person in real_people(self.hass) for t in phones(self.hass, person)})

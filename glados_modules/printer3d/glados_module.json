@@ -1,14 +1,14 @@
 {
   "name": "3D printer",
-  "what": "Says when a print is done or fails, and answers \"how's the print?\".",
-  "version": "1.1.0",
+  "what": "\"How's the print?\"; a finished or failed print said where you are; the printer's plug off once it has cooled; \"dry the filament for six hours\".",
+  "version": "1.2.0",
   "requirements": [],
   "icon": "mdi:printer-3d",
-  "glados": "0.39.0",
+  "glados": "0.42.0",
   "needs": [
-    "A 3D printer integration with a status sensor (OctoPrint, Bambu Lab, PrusaLink, Moonraker, …)"
+    "A 3D printer integration, a printer on a smart plug, or a filament dryer on a smart plug"
   ],
-  "setup": "1. Add your printer's integration in Home Assistant.\n2. Install this module and let GLaDOS restart.\n\nThe printer is found by its status sensor. Ask: \"how's the print?\". When a print finishes, fails or pauses, she says so, or sends it to your phone when nobody is home.",
+  "setup": "1. Add your printer's integration in Home Assistant.\n2. Install this module and let GLaDOS restart.\n\nThe printer is found by its status sensor. Ask: \"how's the print?\". When a print finishes, fails or pauses, she says so, or sends it to your phone when nobody is home.\n\nWith the printer on a smart plug, she switches it off once a finished print has cooled (asking first, by a button on your phone). With a filament dryer on a plug: \"dry the filament for six hours\" switches it on and off again after.",
   "image": "icon.svg",
   "settings": [
     {
@@ -62,6 +62,85 @@
       },
       "label": "At bedtime",
       "help": "A print still running is mentioned."
+    },
+    {
+      "name": "power",
+      "default": "",
+      "selector": {
+        "entity": {
+          "domain": "switch",
+          "multiple": false
+        }
+      },
+      "label": "The printer's plug",
+      "help": "Empty: a switch named 3D printer (or after its brand)."
+    },
+    {
+      "name": "off_after",
+      "required": true,
+      "default": 30,
+      "selector": {
+        "number": {
+          "min": 0,
+          "max": 240,
+          "mode": "box",
+          "unit_of_measurement": "min"
+        }
+      },
+      "label": "Off after a print",
+      "help": "Once a finished print has cooled this long. 0: never."
+    },
+    {
+      "name": "ask_first",
+      "required": true,
+      "default": true,
+      "selector": {
+        "boolean": {}
+      },
+      "label": "Ask first",
+      "help": "A button on the phone instead of switching it off by herself."
+    },
+    {
+      "name": "dryer",
+      "default": "",
+      "selector": {
+        "entity": {
+          "domain": "switch",
+          "multiple": false
+        }
+      },
+      "label": "Filament dryer",
+      "help": "Empty: a switch named filament dryer."
+    },
+    {
+      "name": "dryer_hours",
+      "required": true,
+      "default": 6,
+      "selector": {
+        "number": {
+          "min": 1,
+          "max": 48,
+          "mode": "box",
+          "unit_of_measurement": "h"
+        }
+      },
+      "label": "A drying run",
+      "help": "When you don't say how long."
+    },
+    {
+      "name": "dryer_max_hours",
+      "required": true,
+      "default": 12,
+      "selector": {
+        "number": {
+          "min": 1,
+          "max": 72,
+          "mode": "box",
+          "unit_of_measurement": "h"
+        }
+      },
+      "label": "Heating too long after",
+      "help": "Then a push with an off button (only while it draws power)."
     }
   ],
   "uses": [

@@ -1,14 +1,14 @@
 {
   "name": "Letterbox",
   "what": "Says when post comes, and answers \"any post today?\".",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "requirements": [],
   "icon": "mdi:mailbox-outline",
-  "glados": "0.39.0",
+  "glados": "0.42.0",
   "needs": [
     "A sensor on the letterbox flap or door (a door, vibration or contact sensor)"
   ],
-  "setup": "1. Put a contact or vibration sensor on the letterbox and add it to Home Assistant.\n2. Name it with letterbox, mailbox, mail or post in the name, or give it the label \"letterbox\".\n3. Install this module and let GLaDOS restart.\n\nThen ask: \"any post today?\".",
+  "setup": "1. Put a contact or vibration sensor on the letterbox.\n2. Pick it under Settings (one with letterbox, mailbox or post in its name is found by itself).\n\nThen ask: \"any post today?\".",
   "image": "icon.svg",
   "settings": [
     {

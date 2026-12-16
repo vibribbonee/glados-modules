@@ -2,13 +2,13 @@
   "name": "Pets",
   "icon": "mdi:paw",
   "what": "\"I fed Miso\", \"has the cat been fed?\"; a reminder when a meal is late; the litter box.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "glados": "0.40.0",
   "requirements": [],
   "needs": [
     "Your pets' names (in the settings); a smart feeder or litter box is optional"
   ],
-  "setup": "1. Install this module and let GLaDOS restart.\n2. Under Settings, add your pets' names and their feeding times.\n\nSay \"I fed Miso\" after feeding. If nobody did by half an hour after a feeding time, she says so. A smart feeder that dispenses counts as fed.",
+  "setup": "1. Install this module. Under Settings, write your pets' names and when they eat.\n\nThat's all it needs: Home Assistant has no pets of its own, so she keeps who was fed and when. Say \"I fed Miso\" after feeding, or ask \"has the cat been fed?\". Half an hour after a feeding time with nobody having fed them, she says so, once. A smart feeder dispensing counts as fed, and a full litter box is mentioned at bedtime: both are found by themselves, or pick them under Settings.",
   "settings": [
     {
       "name": "names",
@@ -27,6 +27,28 @@
       "default": "",
       "label": "Feeding times",
       "help": "Such as 08:00, 18:00. Empty: no reminders."
+    },
+    {
+      "name": "feeders",
+      "default": [],
+      "selector": {
+        "entity": {
+          "multiple": true
+        }
+      },
+      "label": "Feeders",
+      "help": "A sensor or event that changes when it dispenses. Empty: found by itself (PetKit, Petlibro, Tuya, or feeder in the name)."
+    },
+    {
+      "name": "litter",
+      "default": [],
+      "selector": {
+        "entity": {
+          "multiple": true
+        }
+      },
+      "label": "Litter boxes",
+      "help": "Its status or waste level. Empty: found by itself."
     }
   ],
   "image": "icon.svg",

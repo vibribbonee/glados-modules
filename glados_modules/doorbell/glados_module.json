@@ -2,8 +2,8 @@
   "name": "Doorbell",
   "icon": "mdi:doorbell-video",
   "what": "Says who's at the door in the rooms where people are; can describe them from the camera.",
-  "version": "1.0.0",
-  "glados": "0.40.0",
+  "version": "1.1.0",
+  "glados": "0.42.0",
   "requirements": [],
   "needs": [
     "A doorbell in Home Assistant (Reolink, Ring, Nest, UniFi, a button or a sensor named doorbell)",

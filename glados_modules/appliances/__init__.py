@@ -33,11 +33,9 @@ IDLE_FOR = timedelta(minutes=4)
 
 
 def _name(hass: HomeAssistant, entity_id: str) -> str:
-    state = hass.states.get(entity_id)
-    name = state.name if state else entity_id
-    for word in (" power", " Power", " plug", " Plug"):
-        name = name.removesuffix(word)
-    return name.strip()
+    """"Washing machine" from its power sensor or the plug's device name; else "utility room appliance"."""
+    from custom_components.glados.registry import spoken_name
+    return spoken_name(hass, entity_id, "appliance")
 
 
 class Appliances:

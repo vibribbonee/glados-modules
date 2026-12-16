@@ -2,8 +2,8 @@
   "name": "Trains",
   "icon": "mdi:train",
   "what": "Which train to catch, a heads-up and leave now, replacement buses in the briefing.",
-  "version": "1.1.0",
-  "glados": "0.39.0",
+  "version": "1.2.0",
+  "glados": "0.42.0",
   "requirements": [],
   "needs": [
     "A railway integration with departure sensors (Nederlandse Spoorwegen, NMBS, Deutsche Bahn, Trafikverket, Rejseplanen, …)"

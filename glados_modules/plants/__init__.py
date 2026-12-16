@@ -45,10 +45,12 @@ def _number(state: State | None) -> float | None:
         return None
 
 
-def plant_name(state: State) -> str:
-    """'Monstera soil moisture' reads as 'Monstera'."""
-    name = re.sub(r"\s*(soil\s*)?(moisture|humidity|vocht(igheid)?|feuchtigkeit)\s*$", "", state.name, flags=re.I)
-    return name.strip() or "plant"
+def plant_name(hass: HomeAssistant, state: State) -> str:
+    """The plant's name: its sensor's or device's name ("Monstera"), else "kitchen plant"."""
+    from custom_components.glados.registry import spoken_name
+    if state.domain == "plant":
+        return state.name or "plant"
+    return spoken_name(hass, state.entity_id, "plant")
 
 
 def _picked(hass: HomeAssistant, name: str) -> list[str]:
@@ -108,7 +110,10 @@ class Plants:
             area = area_of(self.hass, state.entity_id)
             ctx = describe(self.hass, area) if area else None
             if ctx is not None and ctx.occupied and ctx.satellite:
-                line = plant_line(plant_name(state), area_name(self.hass, area), told_n)
+                name, room = plant_name(self.hass, state), area_name(self.hass, area)
+                line = plant_line(name, room, told_n)
+                if room and room.lower() in name.lower():  # "kitchen plant" already says where
+                    line = line.replace(f" in the {room}", "")
                 result = await self.data.announcer.async_announce(AnnounceRequest(
                     facts=line, voice=VOICE_GLADOS, area=area, glados_line=line, chatter=True))
                 if result.get("spoken"):
@@ -117,8 +122,9 @@ class Plants:
                 return result
             if settings.get("push", True) and now.hour >= PUSH_AT and since < now.date().isoformat():
                 targets = sorted({p for person in real_people(self.hass) for p in phones(self.hass, person)})
-                room = f" in the {area_name(self.hass, area)}" if area else ""
-                message = f"The {plant_name(state)}{room} needs water."
+                name = plant_name(self.hass, state)
+                room = f" in the {area_name(self.hass, area)}" if area and area_name(self.hass, area).lower() not in name.lower() else ""
+                message = f"The {name}{room} needs water."
                 if targets:
                     await self.hass.services.async_call(
                         "notify", "send_message",
