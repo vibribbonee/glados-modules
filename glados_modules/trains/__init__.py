@@ -84,7 +84,7 @@ class Departure:
     arrives: str = ""  # HH:MM, actual
     arrives_planned: str = ""
     changes: int | None = None
-    bus: str = ""  # "from Hoogkarspel to Hoorn": the part by replacement bus
+    bus: str = ""  # "from Schagen to Heerhugowaard": the part by replacement bus
 
     @property
     def delayed(self) -> bool:
@@ -117,7 +117,7 @@ class Departure:
 def bus_leg(route: list[str]) -> str:
     """The stretch by replacement bus, from a route that lists bus stops.
 
-    NS lists a stop as "Town, stop name" ("Hoogkarspel, NS-halte Stationslaan")
+    NS lists a stop as "Town, stop name" ("Schagen, NS-halte Stationslaan")
     and a station as its plain name, so a run of stops with a comma is the bus.
     """
     stops = [i for i, name in enumerate(route) if "," in str(name)]

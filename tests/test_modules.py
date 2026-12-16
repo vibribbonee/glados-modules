@@ -90,7 +90,7 @@ async def test_printer(home, tmp_path: Path, monkeypatch) -> None:
     hass.states.async_set("sensor.prusa_status", "printing", status)
     hass.states.async_set("sensor.prusa_status", "finished", status)
     await hass.async_block_till_done()
-    assert "finished printing" in said[-1]
+    assert "The 3D print has finished" in said[-1]
 
 
 async def test_parcels_module(home) -> None:

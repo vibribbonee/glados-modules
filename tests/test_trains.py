@@ -28,7 +28,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 
 NOW = datetime(2026, 11, 28, 7, 0, tzinfo=dt_util.get_time_zone("Europe/Amsterdam"))
 
-SENSOR = "sensor.enkhuizen_to_amsterdam_departure"
+SENSOR = "sensor.den_helder_to_amsterdam_departure"
 
 
 def _train(hass: HomeAssistant, planned: str, actual: str, status: str = "normal") -> None:
@@ -37,7 +37,7 @@ def _train(hass: HomeAssistant, planned: str, actual: str, status: str = "normal
     hass.states.async_set(SENSOR, at.isoformat(), {
         "device_class": "timestamp", "departure_time_planned": planned,
         "departure_time_actual": actual, "departure_platform_actual": "1",
-        "route": ["Enkhuizen", "Hoorn", "Amsterdam Centraal"], "status": status,
+        "route": ["Den Helder", "Alkmaar", "Amsterdam Centraal"], "status": status,
     })
 
 
@@ -170,14 +170,14 @@ async def test_replacement_bus_from_the_ns_route(house, freezer) -> None:
         "device_class": "timestamp", "departure_time_planned": "10:39",
         "departure_time_actual": "10:39", "departure_platform_actual": "1",
         "arrival_time_planned": "12:08", "arrival_time_actual": "12:08", "transfers": 2,
-        "route": ["Enkhuizen", "Hoogkarspel", "Hoogkarspel, NS-halte Stationslaan",
-                  "Hoorn, Achterzijde station P+R", "Hoorn", "Amsterdam Centraal"],
+        "route": ["Den Helder", "Schagen", "Schagen, NS-halte Stationslaan",
+                  "Heerhugowaard, Station Busplatform", "Alkmaar", "Amsterdam Centraal"],
         "status": "alternative_transport",
     })
     await _addon(hass)
     api = await _api(hass)
     [train] = (await _call(api, "next_train")).data["trains"]
-    assert train["replacement_bus"] == "from Hoogkarspel to Hoorn"
+    assert train["replacement_bus"] == "from Schagen to Heerhugowaard"
     assert train["arrives"] == "12:08" and train["changes"] == 2
     assert "replacement bus" in api.api_prompt
 
@@ -187,12 +187,12 @@ async def test_replacement_bus_from_the_ns_route(house, freezer) -> None:
     await TrainWatch(hass, hass).async_tick()
     from urllib.parse import unquote
     text = unquote(" ".join(str(c.data) for c in said))
-    assert "replacement bus, from Hoogkarspel to Hoorn, 2 changes, arrives 12:08" in text
+    assert "replacement bus, from Schagen to Heerhugowaard, 2 changes, arrives 12:08" in text
 
 
 def test_no_bus_without_bus_stops() -> None:
     from glados_modules.trains import bus_leg
-    assert bus_leg(["Enkhuizen", "Hoorn", "Amsterdam Centraal"]) == ""
+    assert bus_leg(["Den Helder", "Alkmaar", "Amsterdam Centraal"]) == ""
 
 
 async def test_replacement_buses_in_the_briefing(house, freezer) -> None:
@@ -204,8 +204,8 @@ async def test_replacement_buses_in_the_briefing(house, freezer) -> None:
     hass.states.async_set(SENSOR, at.isoformat(), {
         "device_class": "timestamp", "departure_time_planned": "10:39",
         "departure_time_actual": "10:39", "arrival_time_actual": "12:08", "transfers": 2,
-        "route": ["Enkhuizen", "Hoogkarspel, NS-halte Stationslaan",
-                  "Hoorn, Achterzijde station P+R", "Hoorn", "Amsterdam Centraal"],
+        "route": ["Den Helder", "Schagen, NS-halte Stationslaan",
+                  "Heerhugowaard, Station Busplatform", "Alkmaar", "Amsterdam Centraal"],
         "status": "alternative_transport",
     })
     await _addon(hass)
@@ -219,7 +219,7 @@ async def test_replacement_buses_in_the_briefing(house, freezer) -> None:
     morning = await async_facts(hass, glados.options, morning=True)
     # Travelling: their own train line, which says the bus.
     assert ("Your train is the 10:39 to Amsterdam Centraal. Leave home at 10:24. Part of it "
-            "is by bus, from Hoogkarspel to Hoorn.") in morning
+            "is by bus, from Schagen to Heerhugowaard.") in morning
 
 
 async def test_the_train_after_that_shares_the_routes_bus(house, freezer) -> None:
@@ -230,20 +230,20 @@ async def test_the_train_after_that_shares_the_routes_bus(house, freezer) -> Non
     source = MockConfigEntry(domain="nederlandse_spoorwegen")
     source.add_to_hass(hass)
     route = dr.async_get(hass).async_get_or_create(
-        config_entry_id=source.entry_id, identifiers={("ns", "enkhuizen-ams")}).id
+        config_entry_id=source.entry_id, identifiers={("ns", "denhelder-ams")}).id
     reg = er.async_get(hass)
     for name in ("departure", "next_departure"):
         reg.async_get_or_create("sensor", "ns", name, suggested_object_id=f"ekz_{name}",
                                 device_id=route)
     hass.states.async_set("sensor.ekz_departure", NOW.replace(hour=11, minute=39).isoformat(), {
         "device_class": "timestamp", "departure_time_planned": "11:39", "transfers": 2,
-        "route": ["Enkhuizen", "Hoogkarspel, NS-halte Stationslaan",
-                  "Hoorn, Achterzijde station P+R", "Amsterdam Centraal"],
+        "route": ["Den Helder", "Schagen, NS-halte Stationslaan",
+                  "Heerhugowaard, Station Busplatform", "Amsterdam Centraal"],
         "status": "alternative_transport"})
     hass.states.async_set("sensor.ekz_next_departure", NOW.replace(hour=12, minute=9).isoformat(),
                           {"device_class": "timestamp"})
     first, after = departures(hass, ["sensor.ekz_departure", "sensor.ekz_next_departure"])
-    assert after.planned == "12:09" and after.bus == "from Hoogkarspel to Hoorn"
+    assert after.planned == "12:09" and after.bus == "from Schagen to Heerhugowaard"
     assert after.to == "Amsterdam Centraal" and after.replaced
 
 

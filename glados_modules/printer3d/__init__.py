@@ -29,6 +29,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er, 
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 from homeassistant.util import dt as dt_util
 
+from custom_components.glados.setpieces import printer_lines
 from custom_components.glados.addon import (
     VOICE_ANNOUNCER,
     Addon,
@@ -102,23 +103,26 @@ def _started(hass: HomeAssistant, data: Any) -> CALLBACK_TYPE:
         state = new.state.lower()
         name = _siblings(hass, new.entity_id)["printer"]
         settings = module_settings(hass, DOMAIN)
-        if state in DONE and not settings.get("say_done", True) or state in FAILED | PAUSED and not settings.get("say_problems", True):
+        if (state in DONE and not settings.get("say_done", True)) or (state in FAILED | PAUSED and not settings.get("say_problems", True)):
             return
+        remark = ""
+        which = name if len(printers(hass)) > 1 else ""  # one printer: no need to say which
         if state in DONE or (state in {"idle", "ready", "operational"} and old.state.lower() in PRINTING):
-            line = f"{name} has finished printing."
+            line, remark = printer_lines("", False, printer=which)
         elif state in FAILED:
-            line = f"{name} stopped: the print failed or was cancelled ({new.state})."
+            line, remark = printer_lines("", True, printer=which)
         elif state in PAUSED and old.state.lower() in PRINTING:
             line = f"{name} has paused its print and is waiting for someone."
         else:
             return
-        hass.async_create_task(_tell(hass, line))
+        hass.async_create_task(_tell(hass, line, remark))
 
     return async_track_state_change_event(hass, printers(hass), changed)
 
 
-async def _tell(hass: HomeAssistant, line: str) -> None:
-    result = await async_announce(hass, AnnounceRequest(facts=line, voice=VOICE_ANNOUNCER))
+async def _tell(hass: HomeAssistant, line: str, remark: str = "") -> None:
+    # The facts by the Announcer, then her remark (the chosen character's, if another).
+    result = await async_announce(hass, AnnounceRequest(facts=line, voice=VOICE_ANNOUNCER, glados_line=remark))
     if result.get("spoken") or not module_settings(hass, DOMAIN).get("push", True):
         return
     home = people_home(hass)
