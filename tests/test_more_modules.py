@@ -337,3 +337,40 @@ async def test_printer_plug_and_filament_dryer(home, tmp_path: Path) -> None:
     hass.states.async_set("switch.filament_dryer", "on")
     await plugs.tick(dt_util.now() + timedelta(hours=4, minutes=1))
     assert switched[-1].data["entity_id"] == "switch.filament_dryer"
+
+
+async def test_focus_timer_lights(home, tmp_path: Path, freezer) -> None:
+    """Green while there's time, amber for the last minutes, red at the end, then back."""
+    import sys
+    from custom_components.glados.addon import save_module_settings
+    hass = home.hass
+    home.entity("light.desk_strip", "off", friendly_name="Desk strip", supported_color_modes=["rgb"])
+    home.entity("light.plain", "off", friendly_name="Plain", supported_color_modes=["brightness"])
+    await _start(hass, tmp_path)
+    save_module_settings(hass, "focus", {"default_minutes": 25, "say_when_over": False,
+                                         "lights": ["light.desk_strip", "light.plain"],
+                                         "amber_minutes": 5, "red_minutes": 2})
+    on = async_mock_service(hass, "light", "turn_on")
+    async_mock_service(hass, "scene", "create")
+    back = async_mock_service(hass, "scene", "turn_on")
+    focus = sys.modules["glados_modules.focus"]
+    watch = focus.Watch(hass)
+    start = dt_util.now()
+    await _call(hass, "focus", minutes=25)
+    await hass.async_block_till_done()
+    assert on[-1].data["rgb_color"] == focus.COLOURS["green"]
+    assert on[-1].data["entity_id"] == ["light.desk_strip"]  # only colour lights
+    freezer.move_to(start + timedelta(minutes=21))
+    await watch.tick()
+    await hass.async_block_till_done()
+    assert on[-1].data["rgb_color"] == focus.COLOURS["amber"]
+    freezer.move_to(start + timedelta(minutes=25, seconds=5))
+    await watch.tick()
+    await hass.async_block_till_done()
+    assert on[-1].data["rgb_color"] == focus.COLOURS["red"] and not back
+    hass.states.async_set("scene.glados_focus_everywhere", "unknown")
+    freezer.move_to(start + timedelta(minutes=27, seconds=10))
+    await watch.tick()
+    await hass.async_block_till_done()
+    assert back and back[-1].data["entity_id"] == "scene.glados_focus_everywhere"
+    assert len(on) == 3  # no repeats in between

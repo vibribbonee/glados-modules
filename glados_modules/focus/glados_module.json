@@ -1,14 +1,15 @@
 {
   "name": "Focus",
   "icon": "mdi:timer-sand",
-  "what": "\"Focus for 25 minutes\": the room stays quiet, then she says time's up.",
-  "version": "1.0.0",
+  "what": "\"Focus for 25 minutes\": the room stays quiet, then she says time's up. Optional timer lights: green, amber, red.",
+  "version": "1.1.0",
   "glados": "0.40.0",
   "requirements": [],
   "needs": [
-    "Nothing: a voice satellite in the room makes it room by room"
+    "Nothing: a voice satellite in the room makes it room by room",
+    "For timer lights: a colour light in the room (optional)"
   ],
-  "setup": "1. Install this module and let GLaDOS restart.\n\nSay \"focus for 25 minutes\" to a satellite: that room stays quiet until then (alarms and safety still get through), then she says time's up there. \"Stop focus\" ends it.",
+  "setup": "1. Install this module and let GLaDOS restart.\n\nSay \"focus for 25 minutes\" to a satellite: that room stays quiet until then (alarms and safety still get through), then she says time's up there. \"Stop focus\" ends it.\n\nTimer lights: pick colour lights under Settings. During a focus they work like a traffic-light timer: green, a hard cut to amber for the last minutes, red when time is up, then back to how they were. Only the lights in the room you said it in change.",
   "image": "icon.svg",
   "settings": [
     {
@@ -36,7 +37,72 @@
       },
       "label": "Say when it's over",
       "help": "\"Focus time is over.\" in that room."
+    },
+    {
+      "name": "lights",
+      "default": [],
+      "selector": {
+        "entity": {
+          "domain": "light",
+          "multiple": true
+        }
+      },
+      "label": "Timer lights",
+      "help": "Colour lights that show the time left: green, amber, red. Only those in the focus room change. Empty: none."
+    },
+    {
+      "name": "amber_minutes",
+      "required": true,
+      "default": 5,
+      "selector": {
+        "number": {
+          "min": 1,
+          "max": 30,
+          "step": 1,
+          "unit_of_measurement": "min",
+          "mode": "box"
+        }
+      },
+      "label": "Amber for the last",
+      "help": "When amber comes on: time to finish up."
+    },
+    {
+      "name": "red_minutes",
+      "required": true,
+      "default": 2,
+      "selector": {
+        "number": {
+          "min": 1,
+          "max": 30,
+          "step": 1,
+          "unit_of_measurement": "min",
+          "mode": "box"
+        }
+      },
+      "label": "Red for",
+      "help": "How long red stays on after time is up, before the lights go back to how they were."
     }
   ],
-  "uses": []
+  "uses": [
+    {
+      "domain": "hue",
+      "name": "Philips Hue"
+    },
+    {
+      "domain": "wled",
+      "name": "WLED"
+    },
+    {
+      "domain": "yeelight",
+      "name": "Yeelight"
+    },
+    {
+      "domain": "zha",
+      "name": "Zigbee (ZHA)"
+    },
+    {
+      "domain": "mqtt",
+      "name": "Zigbee2MQTT"
+    }
+  ]
 }

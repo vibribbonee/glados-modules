@@ -18,7 +18,7 @@ repository is in her default list.
 | **Doorbell** | "Someone is at the front door" in the rooms where people are; who it is, with a camera and an AI task. | A doorbell event or sensor. |
 | **Pets** | "I fed the cat", "has the cat been fed?"; a reminder when a feeding is missed. | Pet names in its settings, or a feeder. |
 | **Routines** | "Movie night", "start dinner": your scripts, scenes and automations by name. | Scripts, scenes or automations labelled routine (or picked). |
-| **Focus** | "Focus for 25 minutes": that room stays quiet, then "Focus time is over". | Nothing. |
+| **Focus** | "Focus for 25 minutes": that room stays quiet, then "Focus time is over". Optional timer lights: green, a hard cut to amber near the end, red when time is up. | Nothing; a colour light for the timer lights. |
 | **Music** | "Play some jazz", "play my favourites", on the speaker in your room. | Music Assistant. |
 | **Bed warmer** | A warm bed before bedtime, off on a timer; skipped on warm nights, with the air conditioning offered; "warm my bed". | An electric blanket or heated mattress on a smart plug. |
 | **Guests** | "We have guests": the guest WiFi on, polite about the residents' private things. | Nothing (a guest WiFi switch does more). |

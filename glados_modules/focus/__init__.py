@@ -4,6 +4,11 @@
 goes quiet for that long: no unprompted talk there (alarms and safety still get
 through). At the end the Announcer says time's up, in that room only. "Stop focus"
 ends it early; "how long is left?" answers.
+
+Timer lights (optional): colour lights picked in the settings work like a traffic-light
+timer. Green while there's time, a hard cut to amber for the last minutes, red when
+time is up. A glance is enough, without a sound. Only the picked lights in the room of
+the session change; afterwards each goes back to how it was.
 """
 
 from __future__ import annotations
@@ -22,7 +27,56 @@ from custom_components.glados.addon import VOICE_ANNOUNCER, Addon, AnnounceReque
 
 DOMAIN = "focus"
 SESSIONS: dict[str, datetime] = {}  # area id ("*" when unknown) -> until
+PHASES: dict[str, str] = {}  # area -> the colour its timer lights show now
 REASON = "someone is focusing"
+COLOURS = {"green": [0, 200, 60], "amber": [255, 150, 0], "red": [255, 0, 0]}
+_COLOUR_MODES = {"hs", "rgb", "rgbw", "rgbww", "xy"}
+
+
+def _settings(hass: HomeAssistant) -> dict:
+    from custom_components.glados.addon import module_settings
+    return module_settings(hass, "focus")
+
+
+def timer_lights(hass: HomeAssistant, area: str) -> list[str]:
+    """The picked colour lights in that room ("*": all of them)."""
+    from custom_components.glados.registry import area_of
+    picked = _settings(hass).get("lights") or []
+    lights = []
+    for entity_id in picked:
+        state = hass.states.get(entity_id)
+        if state is None or not _COLOUR_MODES & set(state.attributes.get("supported_color_modes") or []):
+            continue
+        if area == "*" or area_of(hass, entity_id) == area:
+            lights.append(entity_id)
+    return lights
+
+
+def _scene(area: str) -> str:
+    return "glados_focus_" + ("everywhere" if area == "*" else area)
+
+
+async def _show(hass: HomeAssistant, area: str, phase: str) -> None:
+    lights = timer_lights(hass, area)
+    if not lights or PHASES.get(area) == phase:
+        return
+    if area not in PHASES and hass.services.has_service("scene", "create"):
+        # How the lights were, to put them back afterwards.
+        await hass.services.async_call("scene", "create", {
+            "scene_id": _scene(area), "snapshot_entities": lights}, blocking=True)
+    PHASES[area] = phase
+    await hass.services.async_call("light", "turn_on", {
+        "entity_id": lights, "rgb_color": COLOURS[phase], "brightness_pct": 80, "transition": 0}, blocking=False)
+
+
+async def _restore(hass: HomeAssistant, area: str) -> None:
+    if PHASES.pop(area, None) is None:
+        return
+    scene = f"scene.{_scene(area)}"
+    if hass.states.get(scene) is not None:
+        await hass.services.async_call("scene", "turn_on", {"entity_id": scene}, blocking=False)
+    elif lights := timer_lights(hass, area):
+        await hass.services.async_call("light", "turn_off", {"entity_id": lights}, blocking=False)
 
 
 def quiet(hass: HomeAssistant) -> dict[str, str]:
@@ -50,10 +104,22 @@ class Focus(GladosTool):
             return llm.ToolResult(data={"minutes_left": left})
         if minutes <= 0:
             SESSIONS.pop(area, None)
+            ENDED.pop(area, None)
+            await _restore(hass, area)
             return llm.ToolResult(data={"stopped": True})
         until = now + timedelta(minutes=min(float(minutes), 600))
         SESSIONS[area] = until
+        ENDED.pop(area, None)
+        await _show(hass, area, _phase(hass, until, now))
         return llm.ToolResult(data={"focus_until": until.strftime("%H:%M"), "room_quiet": area != "*"})
+
+
+ENDED: dict[str, datetime] = {}  # area -> when its time was up (the lights stay red a while)
+
+
+def _phase(hass: HomeAssistant, until: datetime, now: datetime) -> str:
+    warn = float(_settings(hass).get("amber_minutes") or 5)
+    return "amber" if until - now <= timedelta(minutes=warn) else "green"
 
 
 class Watch:
@@ -61,15 +127,26 @@ class Watch:
         self.hass = hass
 
     def start(self, hass: HomeAssistant, data: Any) -> CALLBACK_TYPE:
-        return async_track_time_interval(hass, self.tick, timedelta(seconds=20))
+        return async_track_time_interval(hass, self.tick, timedelta(seconds=10))
 
     async def tick(self, now: datetime | None = None) -> list[str]:
         now = dt_util.now()
+        hass = self.hass
+        for area, until in list(SESSIONS.items()):
+            if until > now:
+                await _show(hass, area, _phase(hass, until, now))
+        red = timedelta(minutes=float(_settings(hass).get("red_minutes") or 2))
+        for area, ended in list(ENDED.items()):
+            if now - ended >= red:
+                ENDED.pop(area, None)
+                await _restore(hass, area)
         done = [area for area, until in SESSIONS.items() if until <= now]
-        from custom_components.glados.addon import module_settings
-        say = module_settings(self.hass, "focus").get("say_when_over", True)
+        say = _settings(hass).get("say_when_over", True)
         for area in done:
             SESSIONS.pop(area, None)
+            if area in PHASES:
+                await _show(hass, area, "red")
+                ENDED[area] = now
             if not say:
                 continue
             await async_announce(self.hass, AnnounceRequest(
