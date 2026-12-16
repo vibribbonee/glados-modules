@@ -2,7 +2,7 @@
   "name": "Focus",
   "icon": "mdi:timer-sand",
   "what": "\"Focus for 25 minutes\": the room stays quiet, then she says time's up. Optional timer lights: green, amber, red.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "glados": "0.40.0",
   "requirements": [],
   "needs": [

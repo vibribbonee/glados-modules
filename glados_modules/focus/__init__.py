@@ -65,8 +65,12 @@ async def _show(hass: HomeAssistant, area: str, phase: str) -> None:
         await hass.services.async_call("scene", "create", {
             "scene_id": _scene(area), "snapshot_entities": lights}, blocking=True)
     PHASES[area] = phase
-    await hass.services.async_call("light", "turn_on", {
-        "entity_id": lights, "rgb_color": COLOURS[phase], "brightness_pct": 80, "transition": 0}, blocking=False)
+    for entity_id in lights:
+        call = {"entity_id": entity_id, "rgb_color": COLOURS[phase], "brightness_pct": 80, "transition": 0}
+        state = hass.states.get(entity_id)
+        if state and "Solid" in (state.attributes.get("effect_list") or []):
+            call["effect"] = "Solid"  # a WLED strip keeps its running effect otherwise
+        await hass.services.async_call("light", "turn_on", call, blocking=False)
 
 
 async def _restore(hass: HomeAssistant, area: str) -> None:

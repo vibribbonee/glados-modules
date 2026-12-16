@@ -344,7 +344,8 @@ async def test_focus_timer_lights(home, tmp_path: Path, freezer) -> None:
     import sys
     from custom_components.glados.addon import save_module_settings
     hass = home.hass
-    home.entity("light.desk_strip", "off", friendly_name="Desk strip", supported_color_modes=["rgb"])
+    home.entity("light.desk_strip", "off", friendly_name="Desk strip", supported_color_modes=["rgb"],
+                effect_list=["Solid", "Rainbow"])
     home.entity("light.plain", "off", friendly_name="Plain", supported_color_modes=["brightness"])
     await _start(hass, tmp_path)
     save_module_settings(hass, "focus", {"default_minutes": 25, "say_when_over": False,
@@ -359,7 +360,8 @@ async def test_focus_timer_lights(home, tmp_path: Path, freezer) -> None:
     await _call(hass, "focus", minutes=25)
     await hass.async_block_till_done()
     assert on[-1].data["rgb_color"] == focus.COLOURS["green"]
-    assert on[-1].data["entity_id"] == ["light.desk_strip"]  # only colour lights
+    assert {c.data["entity_id"] for c in on} == {"light.desk_strip"}  # only colour lights
+    assert on[-1].data["effect"] == "Solid"
     freezer.move_to(start + timedelta(minutes=21))
     await watch.tick()
     await hass.async_block_till_done()
