@@ -102,8 +102,9 @@ async def test_tools_appear_in_glados(house) -> None:
     assert {"next_train", "set_train_reminder"} <= {t.name for t in api.tools}
     assert "train tools" in api.api_prompt
     result = await _call(api, "next_train")
+    assert "minutes_to_the_station" not in result.data  # she took it for the time left
     assert result.data["trains"][0] == {"departs": "08:12", "leave_home": "07:57", "day": "today",
-                                        "to": "Amsterdam Centraal", "platform": "1"}
+                                        "time_left_before_leaving": "57 minutes", "to": "Amsterdam Centraal", "platform": "1"}
     async_set_addon_enabled(hass, "trains", False)
     assert "next_train" not in {t.name for t in (await _api(hass)).tools}
 

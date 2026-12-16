@@ -51,6 +51,7 @@ from custom_components.glados.addon import (
 )
 
 
+SOON = 120  # minutes: from here on the time left is worth saying
 CONF_SENSORS = "departure_sensors"  # picked by hand; empty: found by themselves
 CONF_WALK = "walk_minutes"  # from home to the station
 CONF_HEADS_UP = "heads_up_minutes"  # before leaving home; 0: none
@@ -269,6 +270,8 @@ class NextTrain(TrainTool):
             if d.at - walk <= now and not d.cancelled:
                 continue
             item = {"departs": d.actual, "leave_home": _hm(d.at - walk), "day": days_away(d.at, now)}
+            if (left := round((d.at - walk - now).total_seconds() / 60)) <= SOON:
+                item["time_left_before_leaving"] = f"{left} minute{'' if left == 1 else 's'}" if left > 0 else "none"
             if d.to:
                 item["to"] = d.to
             if d.platform:
@@ -286,8 +289,8 @@ class NextTrain(TrainTool):
             trains.append(item)
         if not trains:
             return llm.ToolResult(data={"error": "No catchable train in the train sensors."}, error=True)
-        return llm.ToolResult(data={"trains": trains[:3],
-                                    "minutes_to_the_station": int(walk.total_seconds() // 60)})
+        # Not how long the way to the station takes: a model says that as the time left.
+        return llm.ToolResult(data={"trains": trains[:3]})
 
 
 class SetTrainReminder(TrainTool):
