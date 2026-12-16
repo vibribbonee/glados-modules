@@ -89,3 +89,22 @@ async def test_printer(home, tmp_path: Path, monkeypatch) -> None:
     hass.states.async_set("sensor.prusa_status", "finished", status)
     await hass.async_block_till_done()
     assert "finished printing" in said[-1]
+
+
+async def test_parcels_module(home) -> None:
+    from homeassistant.helpers import llm
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from glados_modules import parcels
+    hass = home.hass
+    await setup(hass, {})
+    assert not parcels.parcel_sensors(hass)  # a house without parcel tracking: no module
+    hass.states.async_set("sensor.packages_out_for_delivery", "2", {"friendly_name": "Out for delivery",
+                                                                    "packages": [{"name": "Shoes"}, {"name": "Cable"}]})
+    hass.states.async_set("sensor.postnl_parcel_shoes", "In transit", {"window": "14:00-16:00"})
+    assert parcels.briefing(hass, True) == ["2 parcels are out for delivery today."]
+    assert parcels.briefing(hass, False) == []
+    result = await parcels.Parcels(None).run(hass, {}, None)
+    assert isinstance(result, llm.ToolResult) and result.data["out_for_delivery_today"] == 2
+    assert {"name": "postnl parcel shoes", "state": "In transit", "window": "14:00-16:00"} in [
+        {**s, "name": s["name"].lower()} for s in result.data["sensors"]]

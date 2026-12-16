@@ -1,6 +1,12 @@
 {
   "name": "3D printer",
   "what": "Says when a print is done or fails, and answers \"how's the print?\".",
-  "version": "1.0.0",
-  "requirements": []
+  "version": "1.1.0",
+  "requirements": [],
+  "icon": "mdi:printer-3d",
+  "glados": "0.39.0",
+  "needs": [
+    "A 3D printer integration with a status sensor (OctoPrint, Bambu Lab, PrusaLink, Moonraker, …)"
+  ],
+  "setup": "1. Add your printer's integration in Home Assistant.\n2. Install this module and let GLaDOS restart.\n\nThe printer is found by its status sensor. Ask: \"how's the print?\". When a print finishes, fails or pauses, she says so, or sends it to your phone when nobody is home."
 }

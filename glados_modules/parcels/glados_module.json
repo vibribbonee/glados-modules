@@ -1,0 +1,12 @@
+{
+  "name": "Parcels",
+  "icon": "mdi:package-variant-closed",
+  "what": "What is on its way and what comes today: \"any parcels?\" and a line in the morning briefing.",
+  "version": "1.0.0",
+  "glados": "0.39.0",
+  "requirements": [],
+  "needs": [
+    "A parcel tracking integration (17TRACK, Parcel App, PostNL, DHL, …) or sensors named parcel, package or delivery"
+  ],
+  "setup": "1. Add a parcel tracking integration in Home Assistant.\n2. Install this module and let GLaDOS restart.\n\nThen ask: \"any parcels coming?\". On a delivery day she mentions it in the morning."
+}

@@ -1,0 +1,58 @@
+{
+  "name": "Trains",
+  "icon": "mdi:train",
+  "what": "Which train to catch, a heads-up and leave now, replacement buses in the briefing.",
+  "version": "1.1.0",
+  "glados": "0.39.0",
+  "requirements": [],
+  "needs": [
+    "A railway integration with departure sensors (Nederlandse Spoorwegen, NMBS, Deutsche Bahn, Trafikverket, Rejseplanen, …)"
+  ],
+  "setup": "1. Add your railway integration in Home Assistant (Settings → Devices & services → Add integration), with the trip from your home station.\n2. Install this module and let GLaDOS restart.\n3. The departure sensors are found by themselves. If not, pick them under Settings on this module's card.\n4. Set how long you walk to the station.\n\nThen ask: \"when's my train?\" or \"remind me of the 8:12\".",
+  "settings": [
+    {
+      "name": "departure_sensors",
+      "selector": {
+        "entity": {
+          "domain": "sensor",
+          "multiple": true
+        }
+      },
+      "default": [],
+      "label": "Departure sensors",
+      "help": "Empty: found by themselves (railway integrations, or sensors named train, departure, …)."
+    },
+    {
+      "name": "walk_minutes",
+      "required": true,
+      "selector": {
+        "number": {
+          "min": 0,
+          "max": 90,
+          "step": 1,
+          "unit_of_measurement": "min",
+          "mode": "box"
+        }
+      },
+      "default": 15,
+      "label": "Walk to the station",
+      "help": "From home to the platform: when to leave."
+    },
+    {
+      "name": "heads_up_minutes",
+      "required": true,
+      "selector": {
+        "number": {
+          "min": 0,
+          "max": 120,
+          "step": 5,
+          "unit_of_measurement": "min",
+          "mode": "box"
+        }
+      },
+      "default": 30,
+      "label": "Heads-up",
+      "help": "How long before leaving home she checks the train and says if it changed. 0: only leave now."
+    }
+  ]
+}

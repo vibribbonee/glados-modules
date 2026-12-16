@@ -6,10 +6,14 @@ repository is in her default list.
 
 | Module | What it does | Needs |
 |---|---|---|
+| **Trains** | Which train to catch, a heads-up and "leave now" with live delays; replacement buses in the briefing. | A railway integration with departure sensors (Nederlandse Spoorwegen, NMBS, Deutsche Bahn, …). |
+| **Parcels** | "Any parcels?", and how many come today in the morning briefing. | A parcel tracking integration (17TRACK, Parcel App, PostNL, …). |
+| **Label printer** | "Print a label that says Spices", "print today's date and Soup". | [Brother Network Label Printer](https://github.com/vibribbonee/ha-brother-label-printer) and a PT-E550W or QL-710W. |
 | **Letterbox** | Says when post comes; answers "any post today?"; mentions it at bedtime. | A sensor on the letterbox: a binary sensor named letterbox, mailbox, mail, post, brievenbus or Briefkasten, or labelled `letterbox`. |
 | **3D printer** | Says when a print finishes, fails or pauses (to your phone when nobody hears it); answers "how's the print?"; mentions a print still running at bedtime. | A printer integration with a status sensor: OctoPrint, Bambu Lab, PrusaLink, Moonraker, and others. |
 
-Each one is offered only when what it needs is in the house, and has its own switch.
+Each one is offered only when what it needs is in the house, has its own switch, and
+its own settings on her page when it has any. Needs GLaDOS 0.39.0 or newer.
 
 ## Adding a module
 

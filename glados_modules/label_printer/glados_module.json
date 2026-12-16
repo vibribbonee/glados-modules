@@ -1,0 +1,17 @@
+{
+  "name": "Label printer",
+  "icon": "mdi:label-outline",
+  "what": "Prints labels by voice: \"print a label that says Spices\", \"print today's date and Soup\".",
+  "version": "1.0.0",
+  "glados": "0.39.0",
+  "requirements": [],
+  "needs": [
+    {
+      "name": "The Brother Network Label Printer integration",
+      "url": "https://github.com/vibribbonee/ha-brother-label-printer",
+      "repository": "vibribbonee/ha-brother-label-printer"
+    },
+    "A Brother PT-E550W or QL-710W on the network"
+  ],
+  "setup": "1. Add the Brother Network Label Printer integration from the Marketplace (the button above), restart Home Assistant, and add your printer under Settings → Devices & services.\n2. Install this module and let GLaDOS restart.\n\nThen say: \"print a label that says Spices\" or \"print today's date and Soup\". With more than one printer she uses the one in your room, or asks which."
+}
