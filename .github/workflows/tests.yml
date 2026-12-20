@@ -1,0 +1,31 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Modules inside GLaDOS's test house
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: glados-modules
+      # test.sh runs these tests inside a ha-glados checkout next to this one.
+      - uses: actions/checkout@v6
+        with:
+          repository: vibribbonee/ha-glados
+          path: ha-glados
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: ha-glados/requirements_test.txt
+      - run: python -m venv ha-glados/.venv && ha-glados/.venv/bin/pip install -r ha-glados/requirements_test.txt
+      - run: sh glados-modules/test.sh
