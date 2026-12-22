@@ -2,13 +2,13 @@
   "name": "Bins",
   "icon": "mdi:delete-empty-outline",
   "what": "Which bin goes out tonight, said the evening before; \"when is the bin collected?\".",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "glados": "0.51.0",
   "requirements": [],
   "needs": [
     "A waste collection integration (Waste Collection Schedule, Afvalwijzer, HVC Groep, ROVA, …) or a bin calendar"
   ],
-  "setup": "1. Add a waste collection integration for your address (Waste Collection Schedule covers most places), or a calendar with the collection days.\n2. Install this module and let GLaDOS restart.\n\nThe evening before a collection she says which bin goes out, once. Ask: \"when is the paper collected?\".\n\nIn the Netherlands: Afvalwijzer covers most towns; HVC Groep has its own integration (HACS: home-assistant-hvcgroep). She reminds you the evening before, when the bins go out.",
+  "setup": "1. Add a waste collection integration for your address (Waste Collection Schedule covers most places), or a calendar with the collection days.\n2. Install this module and let GLaDOS restart.\n\nThe evening before a collection she says which bin goes out, once. Ask: \"when is the paper collected?\".\n\nIn the Netherlands: Afvalwijzer covers most towns; HVC Groep has its own integration (HACS: home-assistant-hvcgroep).",
   "settings": [
     {
       "name": "sensors",

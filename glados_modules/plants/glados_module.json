@@ -2,13 +2,13 @@
   "name": "Plants",
   "icon": "mdi:sprout-outline",
   "what": "Says when a plant is dry, in its room, twice at most; a push in the evening when nobody was there.",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "glados": "0.51.0",
   "requirements": [],
   "needs": [
     "Soil moisture sensors (Xiaomi Mi Flora, Tuya, …) or the Plant integration"
   ],
-  "setup": "1. Add your plant sensors (Mi Flora, FYTA, any soil moisture sensor) and put each in its room.\n2. Install this module and let GLaDOS restart. Moisture sensors with plant in their name are found by themselves; pick others under Settings.\n\nShe calls a plant by its sensor's or device's name (\"Monstera\"); a sensor that only has a model name (\"Flower care\") is \"the kitchen plant\". A dry plant is mentioned in its room in the daytime, twice at most per dry spell. Cacti, ferns, orchids and herbs get their own lines.",
+  "setup": "1. Add your plant sensors (Mi Flora, FYTA, any soil moisture sensor) and put each in its room.\n2. Install this module and let GLaDOS restart. Moisture sensors with plant in their name are found by themselves; pick others under Settings.\n\nShe calls a plant by its sensor's or device's name (\"Monstera\"); a sensor that only has a model name (\"Flower care\") is \"the kitchen plant\". A dry plant is mentioned in its room in the daytime, twice at most per dry spell.",
   "image": "icon.svg",
   "settings": [
     {
